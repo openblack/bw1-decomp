@@ -3861,6 +3861,22 @@
 0x005BC458 jmp_run 0x005BC424  # HandStateTug
 0x005BC4A1 padding_bytes 794083c714b90c000000f3a55f5ec3  # helpdude
 0x005BC4C1 padding_bytes 0000009090909090909090909090c3  # helpdude
+0x005C6313 jmp_run 0x005C5FD5  # HelpDudeControl
+0x005C6336 jmp_run 0x005C6313  # HelpDudeControl
+0x005C63D3 jmp_run 0x005C6336  # HelpDudeControl
+0x005C6454 jmp_run 0x005C63D3  # HelpDudeControl
+0x005C6572 jmp_run 0x005C6454  # HelpDudeControl
+0x005C6775 jmp_run 0x005C6572  # HelpDudeControl
+0x005C686A call_filler 0x004034F9 0x00  # HelpDudeControl
+0x005C6C01 copy_run 0x005C686A  # HelpDudeControl
+0x005C6C51 jmp_run 0x005C6C01  # HelpDudeControl
+0x005C6C75 jmp_run 0x005C6C51  # HelpDudeControl
+0x005C6C95 jmp_run 0x005C6C75  # HelpDudeControl
+0x005C6D18 jmp_run 0x005C6C95  # HelpDudeControl
+0x005C6D46 copy_run 0x005C6D18  # HelpDudeControl
+0x005C6E2B copy_run 0x005C6D46  # HelpDudeControl
+0x005C6EFA call_filler 0x004034F9 0xff  # HelpDudeControl
+0x005C7365 copy_run 0x005C6EFA  # HelpDudeControl
 0x005C7413 jmp_run 0x005C7365  # HelpDudeLipSync
 0x005C7488 copy_run 0x005C7413  # HelpDudeLipSync
 0x005C75B5 jmp_run 0x005C7488  # HelpDudeLipSync

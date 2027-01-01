@@ -1535,7 +1535,7 @@ Black/helpdude.cpp:
 Black/HelpDudeControl.cpp:
 	.text       start:0x005BE5F0 end:0x005BF940
 	.rdata      start:0x008F0D08 end:0x00905410
-	.data       start:0x00BDFBEC end:0x00BDFC2C
+	.data       start:0x00BDFBEC end:0x00BDFC2A
 	.bss        start:0x00D048DC end:0x00D048EC
 
 Black/HelpDudeLipSync.cpp:

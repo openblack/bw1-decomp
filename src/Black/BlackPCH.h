@@ -75,8 +75,9 @@ inline void BlackPCHCodeBeforeObject(float* values)
 // Think is the first to need them, emits Stop after DisconnectedCallback, and MSeconds and SetSpeedUpFactor after
 // PlayerMessageCallback. The headers Object.h includes ahead of ObjectInfo.h come first, in its order.
 // LHSystem.h's LHPixel16 functions come ahead of all of it, so their length counts here as well: with
-// 34 to 37 statements BWGameSpy and Balance both keep the image's order, while fewer put Stop ahead of
-// DisconnectedCallback and more put GTreeInfo::Load ahead of GObjectInfo::LoadBinary.
+// 41 to 43 statements BWGameSpy and Balance both keep the image's order, while fewer put Stop ahead of
+// DisconnectedCallback and more put GTreeInfo::Load ahead of GObjectInfo::Load. Zoomer3d's constructor, which both
+// units compile themselves, raises the count.
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 inline void BlackPCHCodeAfterBaseInfo(float* values)
 {
@@ -84,9 +85,8 @@ inline void BlackPCHCodeAfterBaseInfo(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 
-	values[0] += values[1];
-	values[0] += values[1];
 	values[0] += values[1];
 	values[0] += values[1];
 }
@@ -144,8 +144,8 @@ inline void BlackPCHCodeAfterObject(float* values)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 #if defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
 	BLACK_PCH_REPEAT_64(values[0] += values[1];)
@@ -358,6 +358,7 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_16,
 	BLACK_PCH_PADDING_17,
 	BLACK_PCH_PADDING_18,
+#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_19,
 	BLACK_PCH_PADDING_20,
 #ifdef VERSION_BW1W110
@@ -366,7 +367,6 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_23,
 	BLACK_PCH_PADDING_24,
 #endif
-#if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_26,
 	BLACK_PCH_PADDING_27,
 	BLACK_PCH_PADDING_28,

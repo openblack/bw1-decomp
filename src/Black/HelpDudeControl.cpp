@@ -409,7 +409,7 @@ void HelpDudeControl::DoDrawTrail()
 	static LH3DMaterial* s_TrailMaterial = NULL;
 	if (s_TrailMaterial == NULL)
 	{
-		s_TrailTexture = LH3DTexture::Create("data\\textures\\rainbow.raw",
+		s_TrailTexture = LH3DTexture::Create(HELPDUDE_TRAIL_TEXTURE_PATH,
 		                                     LH3D_TEXTURE_TYPE_FILE | LH3D_TEXTURE_FLAGS_ALPHA, 0, NULL);
 		s_TrailMaterial =
 			LH3DRender::CreateMaterial(LH3DMaterial::LH3D_MATERIAL_RENDER_MODE_TEXTURED_CHROMA_ALPHA, s_TrailTexture);
@@ -561,7 +561,7 @@ void HelpDudeControl::Update(float time_inc, float alignment)
 			}
 			else if (PointMode[i] == HELPDUDE_POINT_MODE_2D)
 			{
-				Dudes[i]->PointAt2D(LHCoord((int)PointTarget[i].x, (int)PointTarget[i].y));
+				Dudes[i]->PointAt2D(LHCoord((int)PointTarget[i].X(), (int)PointTarget[i].Y()));
 			}
 			else if ((Dudes[i]->State & HELPDUDESTATE_POINT) && !(Dudes[i]->NextState & HELPDUDESTATE_CLING))
 			{
