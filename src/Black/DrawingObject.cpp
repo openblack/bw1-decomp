@@ -1,4 +1,4 @@
-#include "MapCellConstants.h"
+#include "MapCoordsMeters.h"
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 #include "DrawingObject.h"
@@ -11,10 +11,6 @@
 #include "Creed.h"
 #include "HalfLifeConstants.h"
 #include "ZeroPointConstants.h"
-
-// UV size of one texel of a 256x256 texture.
-// BW1W120 008d86cc BW1M119 015fb1d0
-static const float UVTextureScale = 1.0f / 256.0f;
 
 #include <Lionhead/LH3DLib/development/LH3DAnim.h>   /* For struct LH3DAnim */
 #include <Lionhead/LH3DLib/development/LH3DIsland.h> /* For LH3DIsland::GetCell */
@@ -116,6 +112,9 @@ static const float UVTextureScale = 1.0f / 256.0f;
 #include <chlasm/LHSample.h>
 #include <Lionhead/LH3DLib/development/LH3DComplexObject.h>
 
+// BW1W120 008d86cc BW1M119 015fb1d0
+static const float UVTextureScale = 1.0f / 256.0f;
+
 #define ABODE_WINDOW_FLICKER_STEPS       8
 #define ABODE_WINDOW_FLICKER_PHASE_SCALE 0.1f
 #define ABODE_WINDOW_FLICKER_SPEED       1000.0f
@@ -135,8 +134,6 @@ static const float UVTextureScale = 1.0f / 256.0f;
 #define NOON_HOUR                        12.0f
 
 #define BALL_DEBUG_CATEGORY 2
-
-#define METRES_PER_MAP_CELL 10.0f
 
 #define GROUND_CIRCLE_SEGMENTS  40
 #define GROUND_CIRCLE_HEIGHT    4.0f
@@ -609,8 +606,8 @@ void DrawGroundCircle(const LHPoint& centre, float radius, float red, float gree
 		float angle = i * (TWO_PI / GROUND_CIRCLE_SEGMENTS);
 		points[i].x = centre.x + sin(angle) * radius;
 		points[i].z = centre.z + cos(angle) * radius;
-		points[i].y = LH3DIsland::GetHeightAsFloat((long)(centre.x / METRES_PER_MAP_CELL),
-		                                           (long)(centre.z / METRES_PER_MAP_CELL)) +
+		points[i].y = LH3DIsland::GetHeightAsFloat((long)(centre.x / MAP_COORDS_METRES_PER_CELL),
+		                                           (long)(centre.z / MAP_COORDS_METRES_PER_CELL)) +
 		              GROUND_CIRCLE_HEIGHT;
 		if (top < points[i].y)
 		{
@@ -1245,6 +1242,7 @@ void OneOffSpellSeed::FaceCamera()
 	LHPoint  side;
 	LHPoint  cross;
 	LHMatrix rotation;
+	LHPoint* rotationRows = &rotation.GetVectorX();
 
 	Game3dObject->matrix.TransformPoint(centre);
 	Game3dObject->matrix.Translation(Game3dObject->GetMesh()->GetBoundingBox().centre * -1.0f);
@@ -1270,16 +1268,16 @@ void OneOffSpellSeed::FaceCamera()
 	side.Normalize();
 	cross.CrossProduct(side, direction);
 
-	rotation.m[0] = cross.x;
-	rotation.m[3] = cross.y;
-	rotation.m[6] = cross.z;
-	rotation.m[1] = -direction.x;
-	rotation.m[4] = -direction.y;
-	rotation.m[7] = -direction.z;
-	rotation.m[2] = side.x;
-	rotation.m[5] = side.y;
-	rotation.m[8] = side.z;
-	rotation.GetPos().SetNull();
+	rotationRows[0].x = cross.x;
+	rotationRows[1].x = cross.y;
+	rotationRows[2].x = cross.z;
+	rotationRows[0].y = -direction.x;
+	rotationRows[1].y = -direction.y;
+	rotationRows[2].y = -direction.z;
+	rotationRows[0].z = side.x;
+	rotationRows[1].z = side.y;
+	rotationRows[2].z = side.z;
+	rotationRows[3].x = rotationRows[3].y = rotationRows[3].z = 0.0f;
 	rotation.SetInverse();
 	Game3dObject->matrix.PostMultiply(rotation);
 	Game3dObject->matrix.ScaleMatrixOnly(Game3dObject->scale);
