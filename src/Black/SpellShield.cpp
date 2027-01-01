@@ -1,48 +1,68 @@
 #include "CellSize.h"
 #include <Lionhead/LH3DLib/development/LH3DScaleConstants.h>
 #include <Lionhead/LH3DLib/development/LH3DMathConstants.h>
-#include "ZeroPointConstants.h"
-#include "GameTimeConstants.h"
-#include "ColourConstants.h" /* For White */
-#include "HalfLifeConstants.h"
-#include "MapShieldInfo.h"
-#include "SpellShield.h"
+#include <Lionhead/LH3DLib/development/LHPoint.h>
+#include <Lionhead/LH3DLib/development/LH3DColor.h>
 
 #include <math.h>
 
+#include "MapShieldInfo.h"
+#include "SpellShield.h"
+
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 
-#include "Creature.h"
 #include "EffectValues.h"
 #include "GJUtils.h"
-#include "Game3DObject.h"
 #include "Game.h"
-#include "GameInfo.h"
 #include "GameOSFile.h"
 #include "Influence.h"
 #include "JPSysInterface.h"
 #include "Landscape.h"
 #include "MagicShield.h"
-#include "MagicHealInfo.h"
 #include "MagicShieldInfo.h"
-#include "MagicStormAndTornadoInfo.h"
 #include "MapCoords.h"
 #include "PhysicalShield.h"
 #include "PhysicsObject.h"
 #include "PhysicsConstantsType.h" /* For PHYSICS_CONSTANTS_TYPE_SPELL_SHIELD */
-#include "PSysProcessInfo.h"
 #include "Reaction.h"
-#include "SpellEventInfo.h"
-#include "SpellHeal.h"
-#include "SpellStormAndTornado.h"
 #include "Town.h"
 #include "Utils.h"
 #include "Villager.h"
+
+#ifndef VERSION_BW1WCI
+#include <Lionhead/LH3DLib/development/LH3DRender.h>
+#include <Lionhead/LH3DLib/development/LH3DTexture.h>
+#endif
+
+#include "Creature.h"
+#include "Game3DObject.h"
+#include "GameInfo.h"
+#include "MagicHealInfo.h"
+#include "MagicStormAndTornadoInfo.h"
+#include "PSysProcessInfo.h"
+#include "SpellEventInfo.h"
+#include "SpellHeal.h"
+#include "SpellStormAndTornado.h"
 
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + 5)
 #endif
+
+// BW1W120 00da05c0 BW1M119 null
+static const LHPoint DefaultZeroPoint(0.0f, 0.0f, 0.0f);
+
+const float NumDaysInYear = 365.25f;
+const float SecondsInDay = 86400.0f;
+
+// BW1W120 00da05b4 BW1M119 null
+static float GameTimePerYear = NumDaysInYear * SecondsInDay;
+
+// BW1W120 00da05bc BW1M119 null
+static LH3DColor White(LH3D_COLOR_WHITE);
+
+// BW1W120 00da07e4 BW1M119 null
+static float ReciprocalLogHalf = 1.0f / static_cast<float>(log(0.5));
 
 const float MagicShieldScalePerRadius = 0.017f;
 const float PhysicalShieldMaxAngularVelocity = 3.0f;
@@ -53,6 +73,9 @@ const float PhysicalShieldGrowTime = 1.5f;
 const float PhysicalShieldDyingDuration = 1.5f;
 const float PhysicalShieldSpinSpeed = 0.15f;
 const float PhysicalShieldBobSpeed = 1.3f;
+
+// BW1W120 00da05b0 BW1M119 null
+static uint32_t spare;
 
 LHListHead<SpellShield> SpellShield::Shields;
 
@@ -374,34 +397,34 @@ void MapShield::ProcessShields()
 	}
 }
 
-MapShield::MapShield()
-{
-	SetToZero();
-}
-
-bool32_t MapShield::ValidForPlaceInHand(GInterfaceStatus* status)
+inline bool32_t MapShield::ValidForPlaceInHand(GInterfaceStatus* status)
 {
 	return false;
 }
 
-bool32_t MapShield::HandShouldFeelWithMeshIntersect()
+inline bool32_t MapShield::HandShouldFeelWithMeshIntersect()
 {
 	return false;
 }
 
-uint32_t MapShield::SaveObject(LHOSFile& file, const MapCoords* coords)
+inline uint32_t MapShield::SaveObject(LHOSFile& file, const MapCoords* coords)
 {
 	return 0;
 }
 
-uint32_t MapShield::GetSaveType()
+inline uint32_t MapShield::GetSaveType()
 {
 	return GAME_THING_TYPE_NONE;
 }
 
-char* MapShield::GetDebugText()
+inline char* MapShield::GetDebugText()
 {
 	return "MapShield";
+}
+
+MapShield::MapShield()
+{
+	SetToZero();
 }
 
 MapShield::MapShield(const MapCoords& coords, GMapShieldInfo* info, SpellShield* spell)
@@ -851,9 +874,7 @@ void PhysicalShield::ReactToPhysicsImpact(PhysicsObject* physics_object, bool tr
 	    spell.Get()->GetSpellStrength() > 0.0f)
 	{
 		LHPoint pos;
-		pos.x = hitter->Pos.WholeX() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
-		pos.z = hitter->Pos.WholeZ() * (MAP_COORDS_METRES_PER_CELL / MAP_COORDS_UNITS_PER_CELL);
-		pos.y = hitter->Pos.Altitude();
+		GLandscape::ConvertAbsoluteMapCoordToLandscapePoint(hitter->Pos, pos);
 		SpellEventInfo info(SPELL_EVENT_TYPE_HEAL, pos);
 		spell.Get()->SpellEvent(info);
 		PhysOb& physics = physics_object->WhoHitMe->Physics;
@@ -914,6 +935,9 @@ bool32_t SpellHeal::InitWithPos(GameThing* creator, const MapCoords& pos, SpellC
 }
 
 LHListHead<SpellStormAndTornado> SpellStormAndTornado::StormsAndTornados;
+
+// BW1W120 00da0800 BW1M119 null
+static uint32_t UnusedStatic[2] = {0};
 
 SpellStormAndTornado::SpellStormAndTornado()
 {
