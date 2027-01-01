@@ -1434,6 +1434,12 @@ add_relocations:
     type: x86_abs32
     target: '?InfoList@GVillagerInfo@@2PAV1@A'
     addend: 0x133CC
+# CameraModeNew2Controller::ResetParams stops one past the last parameter.
+  - source: 0x004523FF
+    type: x86_abs32
+    target: '?ParamTable@CameraModeNew2Controller@@2PAUCameraModeNew2Param@@A'
+    addend: 0x1CC
+
 # CarriedObject::Reset: loop bound one past the end of Objects (dtk reads it as the next address).
   - source: 0x004633BC
     type: x86_abs32

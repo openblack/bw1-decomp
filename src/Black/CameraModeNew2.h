@@ -99,6 +99,7 @@ struct CameraModeNew2Controller
 
 	// Static data
 
+	// BW1W120 009ce270 BW1M119 null
 	static CameraModeNew2Param ParamTable[_CAMERA_NEW2_PARAM_COUNT];
 
 	// Constructors
@@ -200,7 +201,7 @@ public:
 	// Constructors
 
 	// BW1W120 00454040 BW1M119 null
-	CameraModeNew2(GCamera* camera, int param_2);
+	CameraModeNew2(GCamera* camera, int);
 	// BW1W120 00454220 BW1M119 null
 	CameraModeNew2(GCamera* camera, const LHPoint& focus, float distance);
 	// BW1W120 00454330 BW1M119 null

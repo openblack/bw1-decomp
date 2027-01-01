@@ -476,7 +476,7 @@ void CameraModeNew2Controller::Update(float dt)
 		}
 		else
 		{
-			float speed = fabs(Forward.DotProductInline(Velocity));
+			double speed = fabs(Forward.DotProductInline(Velocity));
 			Heading.Destination += Params[CAMERA_NEW2_PARAM_TURN_SENS] * MouseX * blend * dt * speed * 2;
 			Velocity.Sub(sideDirection * blend * speed * MouseX * Params[CAMERA_NEW2_PARAM_AUTO_STRAFE_AMOUNT] * dt);
 		}
@@ -613,7 +613,7 @@ void CameraModeNew2Controller::SetOriginAndFocus(const LHPoint& origin, const LH
 	StartBlend(true, 1.0f);
 }
 
-CameraModeNew2::CameraModeNew2(GCamera* camera, int param_2) : CameraModeNew(camera)
+CameraModeNew2::CameraModeNew2(GCamera* camera, int) : CameraModeNew(camera)
 {
 	if (this->camera->CantExitCurrentMode())
 	{
