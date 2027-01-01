@@ -57,17 +57,13 @@ void GestureSystem::DrawSamples(LHRegion* rect, long start, long end)
 	LHDraw&   draw = LHSystem::GetDraw();
 	LHRegionF region;
 	CalculateTransformedRegion(&region, start, end);
-	float width = region.end.X() - region.start.X() + 1.0f;
-	float height = region.end.Y() - region.start.Y() + 1.0f;
+	float width = region.Width();
+	float height = region.Height();
 	float size = max(width, height);
 	float offsetX = (size - width) * 0.5f;
 	float offsetY = (size - height) * 0.5f;
 	draw.Box(*rect, LHColor(0xff, 0xf4, 0xff));
-	LHRegion transformedRegion;
-	transformedRegion.start.x = (long)UR_GesturingRecognised::TransformedRegion.start.x;
-	transformedRegion.start.y = (long)UR_GesturingRecognised::TransformedRegion.start.y;
-	transformedRegion.end.x = (long)UR_GesturingRecognised::TransformedRegion.end.x;
-	transformedRegion.end.y = (long)UR_GesturingRecognised::TransformedRegion.end.y;
+	LHRegion transformedRegion = UR_GesturingRecognised::TransformedRegion;
 	draw.Box(transformedRegion, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
 	float lastY = (float)start;
 	float lastX = lastY;
@@ -88,10 +84,9 @@ void GestureSystem::DrawSamples(LHRegion* rect, long start, long end)
 			float dy = lastY - screenY;
 			if (i != start && (fabsf(dx) > GESTURE_DRAW_MIN_DISTANCE || fabsf(dy) > GESTURE_DRAW_MIN_DISTANCE))
 			{
-				int      backPixelPitch = LHSystem::GetScreen().backPixelPitch;
-				uint32_t backAddress = LHSystem::GetScreen().backAddress;
 				draw.Line((long)lastX, (long)lastY, (long)screenX, (long)screenY, LHColor(0x9b, 0x9b, 0x9b),
-				          LH_DRAW_STYLE_SOLID, backAddress, backPixelPitch);
+				          LH_DRAW_STYLE_SOLID, LHSystem::GetScreen().BackAddress(),
+				          LHSystem::GetScreen().BackPixelPitch());
 				draw.Box16((long)lastX - 1, (long)lastY - 1, (long)lastX + 1, (long)lastY + 1,
 				           LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
 				LHSystem::GetDraw().Pixel((long)lastX, (long)lastY, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
@@ -131,10 +126,9 @@ void GestureSystem::DrawGestureData(LHRegion* rect, GestureSystemData* data)
 		float              y = rect->Height() * sample->Position.z + rect->Y1();
 		if (i != 0)
 		{
-			int      backPixelPitch = LHSystem::GetScreen().backPixelPitch;
-			uint32_t backAddress = LHSystem::GetScreen().backAddress;
 			LHSystem::GetDraw().Line((long)lastX, (long)lastY, (long)x, (long)y, LHColor(0x9b, 0x9b, 0x9b),
-			                         LH_DRAW_STYLE_SOLID, backAddress, backPixelPitch);
+			                         LH_DRAW_STYLE_SOLID, LHSystem::GetScreen().BackAddress(),
+			                         LHSystem::GetScreen().BackPixelPitch());
 			LHSystem::GetDraw().Box((long)lastX - 1, (long)lastY - 1, (long)lastX + 1, (long)lastY + 1,
 			                        LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
 			LHSystem::GetDraw().Pixel((long)lastX, (long)lastY, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
@@ -163,18 +157,15 @@ void GestureSystem::DrawResult(LHRegion* rect)
 
 void GestureSystem::DrawScreenSamples(LHRegion* rect)
 {
+	LHDraw&   draw = LHSystem::GetDraw();
 	LHRegionF region;
 	region.start.Set(0.0f, 0.0f);
 	region.end.Set(LHSystem::GetScreen().Width() - 1, LHSystem::GetScreen().Height() - 1);
-	float screenWidth = region.end.X() - region.start.X() + 1.0f;
-	float screenHeight = region.end.Y() - region.start.Y() + 1.0f;
-	LHSystem::GetDraw().Box(*rect, LHColor(0xff, 0xf4, 0xff));
-	LHRegion transformedRegion;
-	transformedRegion.start.x = (long)UR_GesturingRecognised::TransformedRegion.start.x;
-	transformedRegion.start.y = (long)UR_GesturingRecognised::TransformedRegion.start.y;
-	transformedRegion.end.x = (long)UR_GesturingRecognised::TransformedRegion.end.x;
-	transformedRegion.end.y = (long)UR_GesturingRecognised::TransformedRegion.end.y;
-	LHSystem::GetDraw().Box(transformedRegion, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
+	float screenWidth = region.Width();
+	float screenHeight = region.Height();
+	draw.Box(*rect, LHColor(0xff, 0xf4, 0xff));
+	LHRegion transformedRegion = UR_GesturingRecognised::TransformedRegion;
+	draw.Box(transformedRegion, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
 	float lastY = 0.0f;
 	float lastX = lastY;
 	long  first = 0;
@@ -191,18 +182,17 @@ void GestureSystem::DrawScreenSamples(LHRegion* rect)
 			float dy = lastY - screenY;
 			if (i != first && (fabsf(dx) > GESTURE_DRAW_MIN_DISTANCE || fabsf(dy) > GESTURE_DRAW_MIN_DISTANCE))
 			{
-				int      backPixelPitch = LHSystem::GetScreen().backPixelPitch;
-				uint32_t backAddress = LHSystem::GetScreen().backAddress;
-				LHSystem::GetDraw().Line((long)lastX, (long)lastY, (long)screenX, (long)screenY,
-				                         LHColor(0x9b, 0x9b, 0x9b), LH_DRAW_STYLE_SOLID, backAddress, backPixelPitch);
-				LHSystem::GetDraw().Box16((long)lastX - 1, (long)lastY - 1, (long)lastX + 1, (long)lastY + 1,
-				                          LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
+				draw.Line((long)lastX, (long)lastY, (long)screenX, (long)screenY, LHColor(0x9b, 0x9b, 0x9b),
+				          LH_DRAW_STYLE_SOLID, LHSystem::GetScreen().BackAddress(),
+				          LHSystem::GetScreen().BackPixelPitch());
+				draw.Box16((long)lastX - 1, (long)lastY - 1, (long)lastX + 1, (long)lastY + 1,
+				           LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
 				LHSystem::GetDraw().Pixel((long)lastX, (long)lastY, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
 			}
 			if (i == GetPointCount() - 1)
 			{
-				LHSystem::GetDraw().Box16((long)screenX - 1, (long)screenY - 1, (long)screenX + 1, (long)screenY + 1,
-				                          LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
+				draw.Box16((long)screenX - 1, (long)screenY - 1, (long)screenX + 1, (long)screenY + 1,
+				           LHColor(0x00, 0x00, 0x00), LH_DRAW_STYLE_SOLID);
 				LHSystem::GetDraw().Pixel((long)screenX, (long)screenY, LHColor(0xff, 0xf4, 0xff), LH_DRAW_STYLE_SOLID);
 			}
 			if (fabsf(dx) > GESTURE_DRAW_MIN_DISTANCE || fabsf(dy) > GESTURE_DRAW_MIN_DISTANCE)

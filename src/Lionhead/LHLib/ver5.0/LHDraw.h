@@ -3,9 +3,9 @@
 
 #include <stdint.h>
 
-#include <Lionhead/LHLib/ver5.0/LHReturn.h> /* For enum LH_RETURN */
+#include <Lionhead/LH3DLib/development/LHColor.h> /* For struct LHColor */
+#include <Lionhead/LHLib/ver5.0/LHReturn.h>       /* For enum LH_RETURN */
 
-struct LHColor;
 struct LHRegion;
 struct LHSprite;
 
@@ -90,6 +90,11 @@ public:
 	// BW1W120 inlined BW1M119 0114b290 (LHCombined Release)
 	void Glass(LHPixel16 color);
 };
+
+inline LHPixel16::LHPixel16(LHColor color)
+{
+	Set(color);
+}
 
 class LHDraw
 {

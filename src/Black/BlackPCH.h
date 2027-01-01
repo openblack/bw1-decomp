@@ -71,36 +71,37 @@ inline void BlackPCHCodeBeforeObject(float* values)
 #include "BaseInfo.h"
 
 // In 1.20 and 1.30 more code stood between GBaseInfo's and GObjectInfo's: Balance emits GObjectInfo::LoadBinary
-// among GTreeInfo's loaders. LHTimer's inline functions stood there after GameThingWithPos's code: BWGameSpy, whose
-// Think is the first to need them, emits Stop after DisconnectedCallback, and MSeconds and SetSpeedUpFactor after
-// PlayerMessageCallback. The headers Object.h includes ahead of ObjectInfo.h come first, in its order.
-// LHSystem.h's LHPixel16 functions come ahead of all of it, so their length counts here as well: with
-// 34 to 37 statements BWGameSpy and Balance both keep the image's order, while fewer put Stop ahead of
-// DisconnectedCallback and more put GTreeInfo::Load ahead of GObjectInfo::LoadBinary.
+// among GTreeInfo's loaders. LHTimer's inline functions stood there right after GameThingWithPos's code: BWGameSpy,
+// whose Think is the first to need them, emits Stop after DisconnectedCallback, and MSeconds and SetSpeedUpFactor
+// after PlayerMessageCallback. The headers Object.h includes ahead of ObjectInfo.h come first, in its order.
 #if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
-inline void BlackPCHCodeAfterBaseInfo(float* values)
-{
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-	BLACK_PCH_REPEAT_8(values[0] += values[1];)
-
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-	values[0] += values[1];
-}
-
 #include <chlasm/AllMeshes.h>
 #include <chlasm/Enum.h>
 #include <chlasm/HelpTextEnums.h>
 
 #include "GameReturns.h"
 #include "GameThingWithPos.h"
+
+#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
+
 #include "LHPTR.h"
 #include "MapCoords.h"
 
-#include <Lionhead/LHLib/ver5.0/LHTimer.inl>
+inline void BlackPCHCodeAfterBaseInfo(float* values)
+{
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+	BLACK_PCH_REPEAT_8(values[0] += values[1];)
+
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+	values[0] += values[1];
+}
 #endif
 
 #include "Object.h"
@@ -355,16 +356,10 @@ enum BLACK_PCH_PADDING
 	BLACK_PCH_PADDING_13,
 	BLACK_PCH_PADDING_14,
 	BLACK_PCH_PADDING_15,
+#ifdef VERSION_BW1W110
 	BLACK_PCH_PADDING_16,
 	BLACK_PCH_PADDING_17,
 	BLACK_PCH_PADDING_18,
-	BLACK_PCH_PADDING_19,
-	BLACK_PCH_PADDING_20,
-#ifdef VERSION_BW1W110
-	BLACK_PCH_PADDING_21,
-	BLACK_PCH_PADDING_22,
-	BLACK_PCH_PADDING_23,
-	BLACK_PCH_PADDING_24,
 #endif
 #if !defined(VERSION_BW1W120) && !defined(VERSION_BW1W130)
 	BLACK_PCH_PADDING_26,
@@ -395,5 +390,9 @@ inline void BlackPCHCodeAfterObject(LHPoint* points)
 
 #include <Lionhead/LH3DLib/development/LH3DObjectInline.h>
 #include <Lionhead/LH3DLib/development/Point2DInline.h>
+// LHColor's and LHPixel16's constructors came last in the header's code: GestureSystemResult emits them at its end.
+#ifndef VERSION_BW1W100
+#include <Lionhead/LHLib/ver5.0/LHDraw.h>
+#endif
 
 #endif /* BW1_DECOMP_BLACK_PCH_INCLUDED_H */

@@ -304,11 +304,6 @@ inline void LHPixel16::Set(LHColor* color)
 	        ((color->GetR() >> LHSystem::GetScreen().GetRedScale()) << LHSystem::GetScreen().GetRedShift());
 }
 
-inline LHPixel16::LHPixel16(LHColor color)
-{
-	Set(color);
-}
-
 inline uint8_t LHPixel16::GetR()
 {
 	return (value & LHSys.screen.RedMask) >> LHSys.screen.GetRedShift();
