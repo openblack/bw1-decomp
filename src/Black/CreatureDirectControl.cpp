@@ -450,8 +450,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 	mind->AttitudeToPlayer.TicksSinceInteraction = 0;
 	bool32_t stopAction = true;
 	if (mind->agenda.CommandState.Commanded &&
-	    mind->agenda.SubActionAgenda.SubActions[mind->agenda.SubActionAgenda.CurrentSubAction].Action ==
-	        CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS)
+	    mind->agenda.SubActionAgenda.GetCurrentSubAction()->Action == CREATURE_SUB_STATE_ACTIONS_MOVE_TO_POS)
 	{
 		stopAction = false;
 	}
@@ -459,7 +458,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 	{
 		creature3d->EndAnyAnimsRapidly();
 	}
-	if (GetInterfaceStatusLeashOn() == GGame::g_game->MyInterfaceStatus())
+	if (GGame::g_game->MyInterfaceStatus() == GetInterfaceStatusLeashOn())
 	{
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
@@ -601,8 +600,7 @@ bool32_t Creature::ForceActOnMapCoord(const MapCoords& coords)
 		creature3d->SetRequiredSpeed(GetInfo()->RunSpeed);
 		mind->agenda.SubActionAgenda.AddSubAction(
 			CREATURE_SUB_STATE_ACTIONS_WAIT,
-			NEW(525)
-				SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks((GAME_FLOAT_RAND(525, 3.0f)) + 2.0f)),
+			NEW(525) SubArgumentInteger(GameInfo.ConvertRealWorldSecondsToGameTicks(2.0f + GAME_FLOAT_RAND(525, 3.0f))),
 			NULL, NULL);
 	}
 	if (mind->agenda.CurrentPlan.ObjectToActOn &&
