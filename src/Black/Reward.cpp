@@ -247,9 +247,9 @@ uint32_t Reward::InterfaceTap(GInterfaceStatus* status)
 		LH_SamplePlayOptions options;
 		options.Bank = GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_IN_GAME);
 		options.SampleNumber = LH_SAMPLE_G_CLICKSIGNPOST;
+		options.AttachedObject = NULL;
 		options.Positional = false;
 		options.Follow = false;
-		options.AttachedObject = NULL;
 		GGlobal::Global.audio->PlaySoundEffect(&options);
 	}
 	if (State != REWARD_STATE_LANDED)
@@ -291,17 +291,21 @@ uint32_t Reward::InterfaceTap(GInterfaceStatus* status)
 			GParticleContainer::CreateSpotVisualWithSpecifiedDuration(Pos, SPOT_VISUAL_MAGIC_OBJECT_CREATED, 1.0f, 20,
 			                                                          NULL);
 			town->belief.AddToBelief(GetPlayer(), belief, NULL, true, GUIDANCE_ALIGNMENT_GOOD);
-			return true;
 		}
+		return true;
 	}
-	else if (mobileStatic != -1)
+	if (mobileStatic != -1)
 	{
 		MobileStatic::Create(Pos, &GMobileStaticInfo::Infos[mobileStatic], NULL, GetPlayer(), 0.0f, 1.0f);
 		return true;
 	}
-	else if (rewardInfo->IsScaffold)
+	if (rewardInfo->IsScaffold)
 	{
-		if (town != NULL && town->WorkshopList.count > 0)
+		if (town == NULL)
+		{
+			return true;
+		}
+		if (town->WorkshopList.count > 0)
 		{
 			Workshop* workshop = town->WorkshopList.head;
 			Scaffold* scaffold = Scaffold::Create(Pos, GScaffoldInfo::Infos, town, workshop, 0.0f, 1.0f);
@@ -309,151 +313,154 @@ uint32_t Reward::InterfaceTap(GInterfaceStatus* status)
 			{
 				scaffold->SetScaffoldValue(1);
 				workshop->AddScaffold(scaffold);
-				return true;
 			}
 		}
+		return true;
 	}
-	else
+	if (rewardInfo == &GRewardInfo::Infos[REWARD_OBJECT_INFO_INCREMENT])
 	{
-		if (rewardInfo == &GRewardInfo::Infos[REWARD_OBJECT_INFO_INCREMENT])
+		if (town == NULL)
 		{
-			if (town == NULL)
+			Town*             next;
+			LHListHead<Town>* towns = &GetPlayer()->towns;
+			for (Town* candidate = towns->head; candidate != NULL; candidate = next)
 			{
-				Town*             next;
-				LHListHead<Town>* towns = &GetPlayer()->towns;
-				for (Town* candidate = towns->head; candidate != NULL; candidate = next)
+				next = candidate->next;
+				if (candidate->GetTownCentre() != NULL &&
+				    candidate->GetTownCentre()->GetNumberOfSpells() < REWARD_MAX_TOWN_SPELLS)
 				{
-					next = candidate->next;
-					if (candidate->GetTownCentre() != NULL &&
-					    candidate->GetTownCentre()->GetNumberOfSpells() < REWARD_MAX_TOWN_SPELLS)
-					{
-						town = candidate;
-						break;
-					}
+					town = candidate;
+					break;
 				}
 			}
-			MAGIC_TYPE nextMagicType = GetPlayer()->GetNextMagicTypeToEnable();
-			if (nextMagicType == MAGIC_TYPE_NONE)
+		}
+		MAGIC_TYPE nextMagicType = GetPlayer()->GetNextMagicTypeToEnable();
+		if (nextMagicType == MAGIC_TYPE_NONE)
+		{
+			float            alignment = GetPlayer()->GetAlignmentValue();
+			GRewardProgress* progress;
+			uint32_t         numRewards;
+			if (alignment == 0.0f)
 			{
-				float            alignment = GetPlayer()->GetAlignmentValue();
-				GRewardProgress* progress;
-				if (alignment == 0.0f)
+				if (GAME_RAND(390, 2))
 				{
-					if (GAME_RAND(390, 2))
-					{
-						progress = GRewardProgress::InfosGood;
-					}
-					else
-					{
-						progress = GRewardProgress::InfosEvil;
-					}
-				}
-				else if (alignment > 0.0f)
-				{
-					progress = GRewardProgress::InfosGood;
+					progress = GRewardProgress::GetInfoGood();
+					numRewards = REWARD_INFO_PROGRESS_GOOD_LAST;
 				}
 				else
 				{
-					progress = GRewardProgress::InfosEvil;
+					progress = GRewardProgress::GetInfoEvil();
+					numRewards = REWARD_INFO_PROGRESS_EVIL_LAST;
 				}
-				MAGIC_TYPE magic = MAGIC_TYPE_NONE;
-				while (magic == MAGIC_TYPE_NONE)
-				{
-					uint32_t index = GAME_RAND(409, REWARD_INFO_PROGRESS_GOOD_LAST);
-					if (progress[index].AvailableOnLand[GGame::g_game->LandNumber])
-					{
-						magic = progress[index].MagicType;
-					}
-				}
-				SPELL_SEED_TYPE seed = GSpellSeedInfo::GetFirstSpellSeedForMagicType(magic);
-				MapCoords       coords = Pos;
-				coords.altitude += REWARD_SEED_HEIGHT;
-				OneOffSpellSeed::Create(coords, seed, POWER_UP_TYPE_NONE, 1.0f);
-				return true;
 			}
-			seedType = GSpellSeedInfo::GetFirstSpellSeedForMagicType(nextMagicType);
-		}
-		if (seedType == SPELL_SEED_TYPE_NONE && magicType != MAGIC_TYPE_NONE)
-		{
-			GESTURE_TYPE gesture = GMagicInfo::Infos[magicType]->GestureType;
-			if (gesture != GESTURE_TYPE_NONE)
+			else if (alignment > 0.0f)
 			{
-				LHPoint point;
-				GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
-				PSysGlobal::FakeGestureOnLandscape(gesture, point, REWARD_GESTURE_SCALE, status);
-			}
-		}
-		else
-		{
-			const GSpellSeedInfo* seedInfo = &GSpellSeedInfo::GetInfo()[seedType];
-			MAGIC_TYPE            magic = seedInfo->GetMagicType(GESTURE_TYPE_NONE);
-			if (!GetPlayer()->IsMagicTypeEnabled(magic))
-			{
-				if (town == NULL)
-				{
-					MapCoords coords = Pos;
-					coords.altitude += REWARD_SEED_HEIGHT;
-					OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
-				}
-				else if (town->AddMagicTypesHeld(magic))
-				{
-					MapCoords coords = Pos;
-					coords.altitude += 2.6f;
-					SeedGraphic = SpellSeedGraphic::Create(coords, seedType, GetPlayer(), 0.8f, POWER_UP_TYPE_NONE);
-					return true;
-				}
-				else
-				{
-					MapCoords coords = Pos;
-					coords.altitude += REWARD_SEED_HEIGHT;
-					OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
-				}
+				progress = GRewardProgress::GetInfoGood();
+				numRewards = REWARD_INFO_PROGRESS_GOOD_LAST;
 			}
 			else
 			{
-				int count = seedInfo->GetNumMagicTypes();
-				int level;
-				for (level = 0; level < count; level++)
+				progress = GRewardProgress::GetInfoEvil();
+				numRewards = REWARD_INFO_PROGRESS_EVIL_LAST;
+			}
+			MAGIC_TYPE magic = MAGIC_TYPE_NONE;
+			while (magic == MAGIC_TYPE_NONE)
+			{
+				uint32_t index = GAME_RAND(409, numRewards);
+#ifdef VERSION_BW1WCI
+				if (GGame::g_game->LandNumber >= GAME_NUM_CAMPAIGN_LANDS - 1 ||
+				    progress[index].AvailableOnLand[GGame::g_game->LandNumber])
+#else
+				if (progress[index].AvailableOnLand[GGame::g_game->LandNumber])
+#endif
 				{
-					magic = seedInfo->GetMagicTypeFromPULevel((POWER_UP_TYPE)level);
-					if (!GetPlayer()->IsMagicTypeEnabled(magic))
-					{
-						break;
-					}
-				}
-				if (level == count)
-				{
-					MapCoords coords = Pos;
-					coords.altitude += REWARD_SEED_HEIGHT;
-					OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
-				}
-				else if (magic != MAGIC_TYPE_NONE)
-				{
-					if (town != NULL)
-					{
-						town->AddMagicTypesHeld(magic);
-					}
-					else
-					{
-						GetPlayer()->SetMagicTypeEnabled(magic, true);
-					}
-					GESTURE_TYPE gesture = GMagicInfo::Infos[magic]->GestureType;
-					if (gesture != GESTURE_TYPE_NONE)
-					{
-						LHPoint point;
-						GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
-						PSysGlobal::FakeGestureOnLandscape(gesture, point, REWARD_GESTURE_SCALE, status);
-					}
-				}
-				else
-				{
-					MapCoords coords = Pos;
-					coords.altitude += REWARD_SEED_HEIGHT;
-					OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
+					magic = progress[index].MagicType;
 				}
 			}
+			SPELL_SEED_TYPE seed = GSpellSeedInfo::GetFirstSpellSeedForMagicType(magic);
+			MapCoords       coords = Pos;
+			coords.altitude += REWARD_SEED_HEIGHT;
+			OneOffSpellSeed::Create(coords, seed, POWER_UP_TYPE_NONE, 1.0f);
+			return true;
+		}
+		seedType = GSpellSeedInfo::GetFirstSpellSeedForMagicType(nextMagicType);
+	}
+	if (seedType == SPELL_SEED_TYPE_NONE && magicType != MAGIC_TYPE_NONE)
+	{
+		GESTURE_TYPE gesture = GMagicInfo::Infos[magicType]->GestureType;
+		if (gesture != GESTURE_TYPE_NONE)
+		{
+			LHPoint point;
+			GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
+			PSysGlobal::FakeGestureOnLandscape(gesture, point, REWARD_GESTURE_SCALE, status);
+		}
+		return true;
+	}
+	MAGIC_TYPE magic = GSpellSeedInfo::GetInfo()[seedType].GetMagicType(GESTURE_TYPE_NONE);
+	if (!GetPlayer()->IsMagicTypeEnabled(magic))
+	{
+		if (town == NULL)
+		{
+			MapCoords coords = Pos;
+			coords.altitude += REWARD_SEED_HEIGHT;
+			OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
+			return true;
+		}
+		if (town != NULL)
+		{
+			if (town->AddMagicTypesHeld(magic))
+			{
+				MapCoords coords = Pos;
+				coords.altitude += 2.6f;
+				SeedGraphic = SpellSeedGraphic::Create(coords, seedType, GetPlayer(), 0.8f, POWER_UP_TYPE_NONE);
+				return true;
+			}
+			MapCoords coords = Pos;
+			coords.altitude += REWARD_SEED_HEIGHT;
+			OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
+			return true;
+		}
+		return true;
+	}
+	int count = GSpellSeedInfo::GetInfo()[seedType].GetNumMagicTypes();
+	int level;
+	for (level = 0; level < count; level++)
+	{
+		magic = GSpellSeedInfo::GetInfo()[seedType].GetMagicTypeFromPULevel((POWER_UP_TYPE)level);
+		if (!GetPlayer()->IsMagicTypeEnabled(magic))
+		{
+			break;
 		}
 	}
+	if (level == count)
+	{
+		MapCoords coords = Pos;
+		coords.altitude += REWARD_SEED_HEIGHT;
+		OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
+		return true;
+	}
+	if (magic != MAGIC_TYPE_NONE)
+	{
+		if (town != NULL)
+		{
+			town->AddMagicTypesHeld(magic);
+		}
+		else
+		{
+			GetPlayer()->SetMagicTypeEnabled(magic, true);
+		}
+		GESTURE_TYPE gesture = GMagicInfo::Infos[magic]->GestureType;
+		if (gesture != GESTURE_TYPE_NONE)
+		{
+			LHPoint point;
+			GLandscape::ConvertMapCoordToLandscapePoint(Pos, point);
+			PSysGlobal::FakeGestureOnLandscape(gesture, point, REWARD_GESTURE_SCALE, status);
+		}
+		return true;
+	}
+	MapCoords coords = Pos;
+	coords.altitude += REWARD_SEED_HEIGHT;
+	OneOffSpellSeed::Create(coords, seedType, POWER_UP_TYPE_NONE, 1.0f);
 	return true;
 }
 
