@@ -38,9 +38,8 @@
 #define ORIGINAL_LINE(line) ((line) - 1)
 #endif
 
-#define TEMPLE_ROOM_LEVEL_COUNT        (HELP_TEXT_HOW_MUCH_05 - HELP_TEXT_HOW_MUCH_01 + 1)
-#define TEMPLE_ROOM_SCROLL_TEXT_WIDTH  230
-#define TEMPLE_ROOM_SCROLL_TEXT_ASPECT 1.75f
+#define TEMPLE_ROOM_LEVEL_COUNT       (HELP_TEXT_HOW_MUCH_05 - HELP_TEXT_HOW_MUCH_01 + 1)
+#define TEMPLE_ROOM_SCROLL_TEXT_WIDTH 230
 
 void TempleRoom::AddRawText(wchar_t* text, wchar_t* raw_text)
 {
