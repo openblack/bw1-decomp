@@ -3353,7 +3353,7 @@ Black/Weather.cpp:
 	.rdata      start:0x008D2AEC end:0x008D2B80
 	.rdata$r    start:0x008ED0C0 end:0x008ED1C4
 	.CRT$XCU    start:0x008F7298 end:0x008F72A4 align:4
-	.data       start:0x00B475BC end:0x00B477F0
+	.data       start:0x00B475BC end:0x00B477D0
 	.bss        start:0x00CEBE28 end:0x00CEC55C
 
 Black/WeatherRain.cpp:
@@ -3361,7 +3361,7 @@ Black/WeatherRain.cpp:
 	.rdata      start:0x008D2B80 end:0x008D2BC0
 	.rdata$r    start:0x008ED1C8 end:0x008ED214
 	.CRT$XCU    start:0x008F72A4 end:0x008F72AC align:4
-	.data       start:0x00B477F0 end:0x00B47810
+	.data       start:0x00B477D0 end:0x00B47810
 	.bss        start:0x00CEC560 end:0x00CEC610
 
 Black/WeatherTemp.cpp:
