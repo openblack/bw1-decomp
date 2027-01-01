@@ -510,14 +510,15 @@ def lib_member_names(archive: Path) -> Set[str]:
 
 def lib_extracted_path(config: "ProjectConfig", obj: Object) -> Optional[Path]:
     # Path of an object extracted from a downloaded static library (LibObject),
-    # preserving the archive's internal path under build/lib/<archive>/. Returns
-    # None for ordinary (compiled/committed) objects.
+    # preserving the archive's internal path under build/lib/<archive>/, less any $
+    # (ninja would quote it for the shell in response files). Returns None for
+    # ordinary (compiled/committed) objects.
     archive = obj.options["lib_archive"]
     member = obj.options["lib_member"]
     # None too for a member of a library the user does not have (config.static_libs).
     if archive is None or member is None or archive not in (config.static_libs or {}):
         return None
-    member_path = member.replace("\\", "/").lstrip("./")
+    member_path = member.replace("\\", "/").replace("$", "").lstrip("./")
     return config.build_dir / "lib" / archive / member_path
 
 
@@ -961,7 +962,7 @@ def generate_build_ninja(
         llvm_ar = lld_link.parent / f"llvm-ar{EXE}"
         n.rule(
             name="extract_lib_obj",
-            command=f'{CHAIN}{llvm_ar} p $in "$member" > $out',
+            command=f"{CHAIN}{llvm_ar} p $in $member > $out",
             description="AR $out",
         )
         n.rule(
@@ -1004,12 +1005,16 @@ def generate_build_ninja(
         if archive is None or obj.options["lib_member"] not in lib_members[obj.options["lib_archive"]]:
             continue
         lib_extracted_added.add(extracted)
+        # Archive member names such as $DLLD.W\nolib.obj contain a $. The shell quoting keeps the
+        # shell from expanding it as a variable, and escape() does the same for ninja.
+        member = obj.options["lib_member"]
+        quoted = subprocess.list2cmdline([member]) if is_windows() else shlex.quote(member)
         n.build(
             outputs=extracted,
             rule="extract_lib_obj",
             inputs=archive,
             implicit=[llvm_ar],
-            variables={"member": obj.options["lib_member"]},
+            variables={"member": ninja_syntax.escape(quoted)},
         )
     n.newline()
 

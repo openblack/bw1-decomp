@@ -194,13 +194,16 @@ config.lld_link_tag = "bw1-decomp-029"
 # directory up (lhlog_eh).
 # libc is the single-threaded CRT LHMultiplayerR.dll took atof, strtok and cfin
 # from in 1.00, 1.10 and Creature Isle; 1.20 and 1.30 took them from libcmt.
+# mfcs42d is the static part of MFC, which LHDialogLib.dll (one file in every
+# version, linked in December 1999) links. It is SP3's: the DLL's Rich header lists
+# C++ build 8447, as that library's objects do.
 lhlog_eh = "..\\build\\intel\\mt_obj\\" if config.version in ("BW1W120", "BW1W130") else "build\\intel\\mt_obj\\"
 config.static_libs = {
-    "BW1W100": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0", "dinput": "directx7.0/lib", "dxguid": "directx7.0/lib"},
-    "BW1W110": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
-    "BW1W120": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
-    "BW1W130": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
-    "BW1WCI": {"msvcrtd": "msvc6.5", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1W100": {"msvcrtd": "msvc6.5", "mfcs42d": "msvc6.3", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "amaths": "amaths-2.0", "dinput": "directx7.0/lib", "dxguid": "directx7.0/lib"},
+    "BW1W110": {"msvcrtd": "msvc6.5", "mfcs42d": "msvc6.3", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.4", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.0", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1W120": {"msvcrtd": "msvc6.5", "mfcs42d": "msvc6.3", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1W130": {"msvcrtd": "msvc6.5", "mfcs42d": "msvc6.3", "OLDNAMES": "msvc6.5", "libcmt_lhlog": "msvc7.0:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
+    "BW1WCI": {"msvcrtd": "msvc6.5", "mfcs42d": "msvc6.3", "OLDNAMES": "msvc6.5", "libc": "msvc6.5", "libcmt_lhlog": "msvc6.4:libcmt", "libcmt": "msvc6.5", "libcmt64": "msvc6.4:libcmt", "libcpmt": "msvc6.5", "libcimt": "msvc6.0", "amaths": "amaths-2.0", "dxguid": "directx7.0/lib", "dinput": "directx7.0/lib", "libircmt": "icc-5.0.115"},
 }[config.version]
 # OLDNAMES maps the CRT's old names (fileno, chdir, ...) onto the underscored ones. The original
 # link searched it after LIBCMT: libcmt's functions the game called only by those names come in
@@ -830,28 +833,6 @@ cflags_lhdialog = [
     "/D_MBCS",
     "/D_USRDLL",
     "/DLH_DIALOG_EXPORTS",
-]
-
-cflags_mfcs42d = [
-    "/nologo",
-    "/MDd",
-    "/W0",
-    "/GX",
-    "/GR",
-    "/GF",
-    "/Gy",
-    "/Od",
-    "/Zi",
-    "/I", f"build/compilers/{config.linker_version}/include",
-    "/I", f"build/compilers/{config.linker_version}/mfc/include",
-    "/I", f"build/compilers/{config.linker_version}/atl/include",
-    "/DWIN32",
-    "/D_DEBUG",
-    "/D_WINDOWS",
-    "/D_WINDLL",
-    "/D_AFXDLL",
-    "/D_MBCS",
-    "/D_USRDLL",
 ]
 
 # Optional numeric ID for decomp.me preset. A preset dictates the compiler.
@@ -2955,8 +2936,20 @@ config.libs = [
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHProgressDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp", pch=lhdialog_pch),
             Object(NonMatching, "Lionhead/LHDialogLib/version_1.0/LHSystemSpecSummaryDialog.cpp", pch=lhdialog_pch),
-            Object(NonMatching, "MFC/dllmodul.cpp", cflags=cflags_mfcs42d),
+            # The rest is Microsoft's code, not Lionhead's: objects the DLL took from the MFC and CRT static
+            # libraries, mfcs42d.lib and msvcrtd.lib. They are copied out and linked as they are, never
+            # decompiled. The third argument is the object's path inside the .lib, as `llvm-ar t` lists it
+            # (MFC's all start with $DLLD.W\).
+            # nolib.obj is MFC's nolib.cpp: linker options that forbid the other MFC libraries, and one int,
+            # __afxForceEXCLUDE, which afx.h asks the linker for so that those options always apply. The int
+            # is all it adds to the DLL: 4 bytes of .bss at 0x1001BCF0. Nothing reads it and the file holds zeros
+            # there either way, so the hash passes without it too; it is here because the original has it.
+            LibObject(Matching, "mfcs42d", "$DLLD.W\\nolib.obj", module="LHDialog", progress_category="sdk"),
+            LibObject(Matching, "mfcs42d", "$DLLD.W\\dllmodul.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\atonexit.obj", module="LHDialog", progress_category="sdk"),
+            LibObject(Matching, "mfcs42d", "$DLLD.W\\stdafx.obj", module="LHDialog", progress_category="sdk"),
+            # dllsupp.obj defines __except_list for the EH frames; its sections are empty.
+            LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\dllsupp.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\crtdll.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\ti_inst.obj", module="LHDialog", progress_category="sdk"),
             LibObject(Matching, "msvcrtd", "build\\intel\\xdll_obj\\cinitexe.obj", module="LHDialog", progress_category="sdk"),

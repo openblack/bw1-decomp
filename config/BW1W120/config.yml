@@ -4336,3 +4336,15 @@ modules:
   splits: config/BW1W120/LHDialog/splits.txt
   generate_exports: true
   generate_imports: true
+  add_relocations:
+  # AfxWndProcDllStatic's fs:[0] accesses. dtk adds the other EH functions' __except_list relocations
+  # from dllsupp.obj, but skips dllmodul.obj, a library object with its code in separate .text sections.
+  - source: 0x1000562C
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x10005634
+    type: x86_abs32
+    target: '__except_list'
+  - source: 0x1000567F
+    type: x86_abs32
+    target: '__except_list'
