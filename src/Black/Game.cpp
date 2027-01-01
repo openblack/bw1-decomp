@@ -2401,7 +2401,11 @@ bool32_t GGame::Close()
 	GameThing::ProcessDeadList(1);
 	time_t currentTime;
 	time(&currentTime);
+#ifdef VERSION_BW1WCI
+	PlayerProfile::Profile.timestarted_creatureisle += currentTime - GameStartTime;
+#else
 	PlayerProfile::Profile.timestarted += currentTime - GameStartTime;
+#endif
 	PlayerProfile::WriteBackToRegistry(PlayerProfile::Profile);
 	GameThing::ProcessDeadList(1);
 	Initialised = false;
