@@ -12,7 +12,8 @@
 #include "EverlastingGraph.h" /* For class EverlastingGraph */
 #include "GameThing.h"        /* For struct GameThing */
 
-// Forward Declares
+// BW1W120 008ffdac BW1M119 0162023c
+const float BeliefStatsScale = 1000.0f;
 
 class Abode;
 class GPlayer;
@@ -357,6 +358,10 @@ public:
 	static uint32_t GetNumPlayersInGame();
 	// BW1W120 00566890 BW1M119 0131e9a0
 	static GameStatsPackage* GetPackage();
+#ifdef VERSION_BW1WCI
+	// BW1WCI inlined BW1MCI119 inlined
+	static const GameStatsPackage& GetPreviousPackage() { return Package; }
+#endif
 	// BW1W120 0056a6d0 BW1M119 01318f50
 	static void PlayerLostTheGame(GPlayer& player, int reason);
 	// BW1W120 inlined BW1M119 01319090

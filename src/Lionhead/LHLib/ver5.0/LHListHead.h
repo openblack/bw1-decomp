@@ -279,7 +279,7 @@ template <typename T> struct LHListHeadTail : public LHListHead<T>
 			tail->next.Set(element);
 		}
 		tail = element;
-		if (this->Get() == NULL)
+		if (!this->Get())
 		{
 			this->Set(element);
 		}

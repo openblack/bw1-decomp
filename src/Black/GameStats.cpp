@@ -1,15 +1,6 @@
-#include <float.h> /* For FLT_MAX */
-
-// The FLT_MAX constant of CellSize.h. That header cannot be included here: its fabricated GetCellSize() would put
-// CellSize into this unit's .rdata, which only holds MaxFloat.
-// BW1W120 008ffda8 BW1M119 0162024c
-const float MaxFloat = FLT_MAX;
-
-// BW1W120 008ffdac BW1M119 0162023c
-const float BeliefStatsScale = 1000.0f;
-
-#include "GameTimeConstants.h"
+#include "MaxFloat.h"
 #include "GameStats.h"
+#include "GameTimeConstants.h"
 
 #include <stdio.h>  /* For sprintf */
 #include <string.h> /* For strcat, strcpy, strlen */
@@ -848,7 +839,7 @@ uint32_t GameStats::GetNumPlayersInGame()
 GameStatsPackage* GameStats::GetPackage()
 {
 #ifdef VERSION_BW1WCI
-	GameStatsPackage previous = Package;
+	GameStatsPackage previous = GetPreviousPackage();
 #endif
 	Package.SetToZero();
 	Package.NumPlayers = min(GetNumPlayersInGame(), 4);
@@ -881,7 +872,8 @@ GameStatsPackage* GameStats::GetPackage()
 	Package.TimePlayed = GGame::g_game->MyPlayer()->GetStats()->GetTimePlayed();
 #if defined(VERSION_BW1W130)
 	GameStats* stats = GGame::g_game->MyPlayer()->GetStats();
-	Package.PlayedWithGlove = stats->GetTimePlayedWithGlove() == stats->GetTimePlayedThisSession();
+	uint32_t   timeWithGlove = stats->GetTimePlayedWithGlove();
+	Package.PlayedWithGlove = stats->GetTimePlayedThisSession() == timeWithGlove;
 #endif
 	Package.InstructionCount = GGame::g_game->MyPlayer()->GetStats()->GetInstructionCount();
 	Package.StatsVersion = StatsVersion;
@@ -1048,117 +1040,113 @@ void GameStatsPackage::SetToZero()
 #ifdef VERSION_BW1WCI
 		PlayerHasTyke[i] = false;
 #endif
-		GameStatsPerPlayer& stats = PerPlayer[i];
-		stats.Colour.a = 0xff;
-		stats.Colour.r = 0;
-		stats.Colour.g = 0;
-		stats.Colour.b = 0;
-		stats.Position = 0;
-		stats.LossReason = 0;
-		stats.TotalScore = 0.0f;
+		PerPlayer[i].Colour.Set(LH3D_COLOR_OPAQUE, 0, 0, 0);
+		PerPlayer[i].Position = 0;
+		PerPlayer[i].LossReason = 0;
+		PerPlayer[i].TotalScore = 0.0f;
 		for (int k = 0; k < 4; k++)
 		{
-			stats.Scores[k] = 0.0f;
+			PerPlayer[i].Scores[k] = 0.0f;
 		}
-		memset(stats.InfluenceGraph.Data, 0, sizeof(stats.InfluenceGraph.Data));
-		memset(stats.PopulationGraph.Data, 0, sizeof(stats.PopulationGraph.Data));
-		stats.TotalBirths = 0;
-		stats.TotalDeaths = 0;
-		stats.FinalTotalPopulation = 0;
-		stats.FinalMalePopulation = 0;
-		stats.FinalFemalePopulation = 0;
-		stats.FinalTotalPopulationCapacity = 0;
-		stats.MaxTotalPopulation = 0;
-		stats.MaxMalePopulation = 0;
-		stats.MaxFemalePopulation = 0;
-		stats.MinTotalPopulation = 0;
-		stats.MinMalePopulation = 0;
-		stats.MinFemalePopulation = 0;
-		stats.TotalPeopleConverted = 0;
-		stats.AverageSatisfactionOfVillagers = 0.0f;
-		stats.TownsOwned = 0;
-		stats.TotalBuildings = 0;
-		stats.TotalAbodes = 0;
-		stats.TotalCivicBuildings = 0;
-		stats.TotalWonders = 0;
-		stats.TotalBuildingsBuilt = 0;
-		stats.TotalAbodesBuilt = 0;
-		stats.TotalCivicBuildingsBuilt = 0;
-		stats.TotalWondersBuilt = 0;
-		stats.NumDiscipleFarmers = 0;
-		stats.NumDiscipleForesters = 0;
-		stats.NumDiscipleFishermen = 0;
-		stats.NumDiscipleBuilders = 0;
-		stats.NumDiscipleBreeders = 0;
-		stats.NumDiscipleTraders = 0;
-		stats.NumDiscipleMissionaries = 0;
-		stats.NumDiscipleCraftsmen = 0;
-		stats.TotalFoodEaten = 0;
-		stats.WoodUsed = 0;
-		stats.NumGodsDefeated = 0;
-		stats.AligmentChange = 0.0f;
-		stats.TotalPeopleKilled = 0;
-		stats.FinalTotalBelief = 0.0f;
-		stats.MaxTotalBelief = 0.0f;
-		stats.MinTotalBelief = 0.0f;
-		stats.FinalAreaOfInfluence = 0.0f;
-		stats.NumOfArtifacts = 0;
-		stats.CreatureGrowth = 0.0f;
-		stats.CreatureAlignmentChange = 0.0f;
-		stats.BuildingsDestroyed = 0;
-		stats.TotalAgressiveSpellsCast = 0;
-		stats.TotalNiceSpellsCast = 0;
-		stats.TotalCreatureSpellsCast = 0;
-		stats.NumFireballCast = 0;
-		stats.NumFireballPU1Cast = 0;
-		stats.NumFireballPU2Cast = 0;
-		stats.NumLightningCast = 0;
-		stats.NumLightningPU1Cast = 0;
-		stats.NumLightningPU2Cast = 0;
-		stats.NumExplosionCast = 0;
-		stats.NumExplosionPU1Cast = 0;
-		stats.NumExplosionPU2Cast = 0;
-		stats.NumHealCast = 0;
-		stats.NumHealPU1Cast = 0;
-		stats.NumTeleportCast = 0;
-		stats.NumMagicForestCast = 0;
-		stats.NumMagicFoodCast = 0;
-		stats.NumMagicFoodPU1Cast = 0;
-		stats.NumStormWindRainCast = 0;
-		stats.NumStormWindRainLightningCast = 0;
-		stats.NumTornadoCast = 0;
-		stats.NumMagicShieldCast = 0;
-		stats.NumPhysicalShieldCast = 0;
-		stats.NumMagicWoodCast = 0;
-		stats.NumMagicWaterCast = 0;
-		stats.NumMagicWaterPU1Cast = 0;
-		stats.NumFlockFlyingCast = 0;
-		stats.NumFlockGroundCast = 0;
-		stats.NumCreatureFreezeCast = 0;
-		stats.NumCreatureSmallCast = 0;
-		stats.NumCreatureBigCast = 0;
-		stats.NumCreatureWeakCast = 0;
-		stats.NumCreatureStrongCast = 0;
-		stats.NumCreatureFatCast = 0;
-		stats.NumCreatureThinCast = 0;
-		stats.NumCreatureInvisibleCast = 0;
-		stats.NumCreatureCompassionCast = 0;
-		stats.NumCreatureAngryCast = 0;
-		stats.NumCreatureItchyCast = 0;
-		stats.TotalChantsUsed = 0.0f;
-		stats.TotalNumSacrifices = 0;
-		stats.CreatureTiredness = 0.0f;
-		stats.CreatureHunger = 0.0f;
-		stats.CreatureDamage = 0.0f;
-		stats.CreatureAge = 0;
-		stats.CreatureAlignment = 0.0f;
-		stats.CreatureNumPeopleKilled = 0;
-		stats.CreatureNumAnimalsKilled = 0;
-		stats.CreatureNumCreaturesKilled = 0;
-		stats.CreatureNumBattlesFought = 0;
-		stats.CreatureNumBattlesWon = 0;
-		stats.CreatureNumPoos = 0;
-		stats.CreatureNumMushroomsEaten = 0;
+		memset(PerPlayer[i].InfluenceGraph.Data, 0, sizeof(PerPlayer[i].InfluenceGraph.Data));
+		memset(PerPlayer[i].PopulationGraph.Data, 0, sizeof(PerPlayer[i].PopulationGraph.Data));
+		PerPlayer[i].TotalBirths = 0;
+		PerPlayer[i].TotalDeaths = 0;
+		PerPlayer[i].FinalTotalPopulation = 0;
+		PerPlayer[i].FinalMalePopulation = 0;
+		PerPlayer[i].FinalFemalePopulation = 0;
+		PerPlayer[i].FinalTotalPopulationCapacity = 0;
+		PerPlayer[i].MaxTotalPopulation = 0;
+		PerPlayer[i].MaxMalePopulation = 0;
+		PerPlayer[i].MaxFemalePopulation = 0;
+		PerPlayer[i].MinTotalPopulation = 0;
+		PerPlayer[i].MinMalePopulation = 0;
+		PerPlayer[i].MinFemalePopulation = 0;
+		PerPlayer[i].TotalPeopleConverted = 0;
+		PerPlayer[i].AverageSatisfactionOfVillagers = 0.0f;
+		PerPlayer[i].TownsOwned = 0;
+		PerPlayer[i].TotalBuildings = 0;
+		PerPlayer[i].TotalAbodes = 0;
+		PerPlayer[i].TotalCivicBuildings = 0;
+		PerPlayer[i].TotalWonders = 0;
+		PerPlayer[i].TotalBuildingsBuilt = 0;
+		PerPlayer[i].TotalAbodesBuilt = 0;
+		PerPlayer[i].TotalCivicBuildingsBuilt = 0;
+		PerPlayer[i].TotalWondersBuilt = 0;
+		PerPlayer[i].NumDiscipleFarmers = 0;
+		PerPlayer[i].NumDiscipleForesters = 0;
+		PerPlayer[i].NumDiscipleFishermen = 0;
+		PerPlayer[i].NumDiscipleBuilders = 0;
+		PerPlayer[i].NumDiscipleBreeders = 0;
+		PerPlayer[i].NumDiscipleTraders = 0;
+		PerPlayer[i].NumDiscipleMissionaries = 0;
+		PerPlayer[i].NumDiscipleCraftsmen = 0;
+		PerPlayer[i].TotalFoodEaten = 0;
+		PerPlayer[i].WoodUsed = 0;
+		PerPlayer[i].NumGodsDefeated = 0;
+		PerPlayer[i].AligmentChange = 0.0f;
+		PerPlayer[i].TotalPeopleKilled = 0;
+		PerPlayer[i].FinalTotalBelief = 0.0f;
+		PerPlayer[i].MaxTotalBelief = 0.0f;
+		PerPlayer[i].MinTotalBelief = 0.0f;
+		PerPlayer[i].FinalAreaOfInfluence = 0.0f;
+		PerPlayer[i].NumOfArtifacts = 0;
+		PerPlayer[i].CreatureGrowth = 0.0f;
+		PerPlayer[i].CreatureAlignmentChange = 0.0f;
+		PerPlayer[i].BuildingsDestroyed = 0;
+		PerPlayer[i].TotalAgressiveSpellsCast = 0;
+		PerPlayer[i].TotalNiceSpellsCast = 0;
+		PerPlayer[i].TotalCreatureSpellsCast = 0;
+		PerPlayer[i].NumFireballCast = 0;
+		PerPlayer[i].NumFireballPU1Cast = 0;
+		PerPlayer[i].NumFireballPU2Cast = 0;
+		PerPlayer[i].NumLightningCast = 0;
+		PerPlayer[i].NumLightningPU1Cast = 0;
+		PerPlayer[i].NumLightningPU2Cast = 0;
+		PerPlayer[i].NumExplosionCast = 0;
+		PerPlayer[i].NumExplosionPU1Cast = 0;
+		PerPlayer[i].NumExplosionPU2Cast = 0;
+		PerPlayer[i].NumHealCast = 0;
+		PerPlayer[i].NumHealPU1Cast = 0;
+		PerPlayer[i].NumTeleportCast = 0;
+		PerPlayer[i].NumMagicForestCast = 0;
+		PerPlayer[i].NumMagicFoodCast = 0;
+		PerPlayer[i].NumMagicFoodPU1Cast = 0;
+		PerPlayer[i].NumStormWindRainCast = 0;
+		PerPlayer[i].NumStormWindRainLightningCast = 0;
+		PerPlayer[i].NumTornadoCast = 0;
+		PerPlayer[i].NumMagicShieldCast = 0;
+		PerPlayer[i].NumPhysicalShieldCast = 0;
+		PerPlayer[i].NumMagicWoodCast = 0;
+		PerPlayer[i].NumMagicWaterCast = 0;
+		PerPlayer[i].NumMagicWaterPU1Cast = 0;
+		PerPlayer[i].NumFlockFlyingCast = 0;
+		PerPlayer[i].NumFlockGroundCast = 0;
+		PerPlayer[i].NumCreatureFreezeCast = 0;
+		PerPlayer[i].NumCreatureSmallCast = 0;
+		PerPlayer[i].NumCreatureBigCast = 0;
+		PerPlayer[i].NumCreatureWeakCast = 0;
+		PerPlayer[i].NumCreatureStrongCast = 0;
+		PerPlayer[i].NumCreatureFatCast = 0;
+		PerPlayer[i].NumCreatureThinCast = 0;
+		PerPlayer[i].NumCreatureInvisibleCast = 0;
+		PerPlayer[i].NumCreatureCompassionCast = 0;
+		PerPlayer[i].NumCreatureAngryCast = 0;
+		PerPlayer[i].NumCreatureItchyCast = 0;
+		PerPlayer[i].TotalChantsUsed = 0.0f;
+		PerPlayer[i].TotalNumSacrifices = 0;
+		PerPlayer[i].CreatureTiredness = 0.0f;
+		PerPlayer[i].CreatureHunger = 0.0f;
+		PerPlayer[i].CreatureDamage = 0.0f;
+		PerPlayer[i].CreatureAge = 0;
+		PerPlayer[i].CreatureAlignment = 0.0f;
+		PerPlayer[i].CreatureNumPeopleKilled = 0;
+		PerPlayer[i].CreatureNumAnimalsKilled = 0;
+		PerPlayer[i].CreatureNumCreaturesKilled = 0;
+		PerPlayer[i].CreatureNumBattlesFought = 0;
+		PerPlayer[i].CreatureNumBattlesWon = 0;
+		PerPlayer[i].CreatureNumPoos = 0;
+		PerPlayer[i].CreatureNumMushroomsEaten = 0;
 	}
 	TotalLinesOfCodeExecuted = 0;
 	MaxFrameRate = 0.0f;
@@ -1188,9 +1176,15 @@ void GameStatsPackage::SetToZero()
 char* GameStatsPackage::GetDatabaseStatsString()
 {
 	LHListHeadTail<GameStatsListString> list;
-	unsigned long                       length = 0;
-	unsigned long                       users[4];
-	memset(users, 0, sizeof(users));
+	list.head = NULL;
+	list.tail = NULL;
+	list.count = 0;
+	unsigned long length = 0;
+	unsigned long users[4];
+	for (unsigned long k = 0; k < ARRAY_SIZE(users); k++)
+	{
+		users[k] = 0;
+	}
 	GameStatsListString* string;
 	for (unsigned long i = 0; i < 4; i++)
 	{
@@ -1727,9 +1721,8 @@ char* GameStatsPackage::GetDatabaseStatsString()
 
 #if defined(VERSION_BW1W130)
 			string = NEW(1680) GameStatsListString;
-			sprintf(string->GetString(), "GLOVES_%ld_%ld_%ld_%ld:", GameStats::PlayerUsesGlove[i][0],
-			        GameStats::PlayerUsesGlove[i][1], GameStats::PlayerUsesGlove[i][2],
-			        GameStats::PlayerUsesGlove[i][3]);
+			const bool* gloves = GameStats::PlayerUsesGlove[i];
+			sprintf(string->GetString(), "GLOVES_%ld_%ld_%ld_%ld:", gloves[0], gloves[1], gloves[2], gloves[3]);
 			list.AddToTail(string);
 			length += strlen(string->GetString());
 #endif
@@ -1754,10 +1747,14 @@ char* GameStatsPackage::GetDatabaseStatsString()
 	{
 		mapName = (char*)GGame::g_game->network.session->GetGameData();
 	}
+#ifdef VERSION_BW1WCI
+	strcat(result, (char*)(long)LHSPrintf("MAPNAME_%s:", mapName));
+#else
 	strcat(result, LHSPrintf("MAPNAME_%s:", mapName));
+#endif
 	if (gameDataLength == 0)
 	{
-		delete mapName;
+		delete[] mapName;
 	}
 	unsigned long major;
 	unsigned long minor;
@@ -1766,7 +1763,11 @@ char* GameStatsPackage::GetDatabaseStatsString()
 		major = 0;
 		minor = 0;
 	}
+#ifdef VERSION_BW1WCI
+	strcat(result, (char*)(long)LHSPrintf("VERSION_%d_%d_%d:", major, minor, LHVersion::GetModuleChecksum()));
+#else
 	strcat(result, LHSPrintf("VERSION_%d_%d_%d:", major, minor, LHVersion::GetModuleChecksum()));
+#endif
 	for (string = list.Get(); string != NULL; string = string->next.Get())
 	{
 		strcat(result, string->GetString());
