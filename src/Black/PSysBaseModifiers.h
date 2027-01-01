@@ -40,13 +40,13 @@ public:
 	// BW1W120 006ab340 BW1M119 01473e20
 	virtual void DefineProperties(PropertyList* list);
 	// BW1W120 00675a80 BW1M119 0109acd0
-	virtual void AddReference(AtomCollection* collection) const;
+	virtual void AddReference(AtomCollection* collection) const { ReferenceCount++; }
 	// BW1W120 00675a90 BW1M119 0109fb50
-	virtual void DeleteReference(AtomCollection* collection) const;
+	virtual void DeleteReference(AtomCollection* collection) const { ReferenceCount--; }
 	// BW1W120 00675b10 BW1M119 010437e0
 	virtual bool ModifyAtomCollection(AtomCollection* collection) const;
 	// BW1W120 00675b80 BW1M119 013ef070
-	virtual void ModifyAtomCore(AtomCore* core) const {}
+	virtual void ModifyAtomCore(AtomCore* core) const;
 	// BW1W120 00675ad0 BW1M119 01054030
 	bool PossiblyModifyAtomCollection(AtomCollection* collection) const;
 
