@@ -3393,6 +3393,15 @@ add_relocations:
     type: x86_abs32
     target: '_?corners@?L@??DrawLightMap@LH3DMesh@@QAIHPAUSubMeshDrawData@@HHHH_N@Z@4PAULHPoint@@A'
     addend: 0x64
+# LH3DObject's environment map loops compare their cursors with the ends of the two arrays.
+  - source: 0x007FB23C
+    type: x86_abs32
+    target: '_g_env_map_names'
+    addend: 0x10
+  - source: 0x007FBCBB
+    type: x86_abs32
+    target: '?g_env_mat_info@LH3DObject@@2PAULH3DEnvMatInfo@@A'
+    addend: 0x1800
 # BackgroundBox::AddBox addresses g_list_boxes[i].Region (dtk leaves the displacement unrelocated).
   - source: 0x0080E191
     type: x86_abs32

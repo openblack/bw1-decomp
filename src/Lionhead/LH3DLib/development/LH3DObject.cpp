@@ -1,5 +1,7 @@
 #include <d3dtypes.h> /* For RGBA_MAKE */
 
+#include "LH3DTShadow.h" /* For LH3DTShadow */
+
 #include "LH3DObject.h"
 
 #include "LH3DAnim.h"                  /* For LH3DAnim */
@@ -30,7 +32,6 @@
 #include "LH3DStaticMorphableObject.h" /* For LH3DStaticMorphableObject */
 #include "LH3DStaticObject.h"          /* For LH3DStaticObject */
 #include "LH3DSubMesh.h"               /* For LH3DSubMesh */
-#include "LH3DTShadow.h"               /* For LH3DTShadow */
 #include "LH3DTech.h"                  /* For Report3D */
 #include "LH3DTexture.h"               /* For LH3DTexture */
 #include "LH3DZSorter.h"               /* For LH3DZSorter */
@@ -82,19 +83,19 @@ static char* g_env_map_names[LH3DObject::ENV_MAP_TYPE_COUNT] = {
 	".\\data\\textures\\envmap_glass_fx2_inv.raw", //
 };
 
-int                special_jc_y;
-int                special_jc_x;
-int                g_just_draw_phys;
-float              LH3DObject::g_env_map_z_rot;
-float              LH3DObject::g_env_map_offset_y;
-float              LH3DObject::g_env_map_offset_x;
-int                LH3DObject::g_env_map_mode;
-bool               LH3DObject::g_env_map_tex_color_env_alpha;
-float              LH3DObject::g_last_distance;
-bool32_t           LH3DObject::g_b_last_on_screen;
-LH3DComplexObject* LH3DComplexObject::g_first_co;
-LH3DObject*        LH3DObject::g_current_object_in_draw;
-LH3DObject*        LH3DObject::g_first;
+LH3DObject*        LH3DObject::g_first = NULL;
+LH3DObject*        LH3DObject::g_current_object_in_draw = NULL;
+LH3DComplexObject* LH3DComplexObject::g_first_co = NULL;
+bool32_t           LH3DObject::g_b_last_on_screen = false;
+float              LH3DObject::g_last_distance = 0.0f;
+bool               LH3DObject::g_env_map_tex_color_env_alpha = false;
+int                LH3DObject::g_env_map_mode = 0;
+float              LH3DObject::g_env_map_offset_x = 0.0f;
+float              LH3DObject::g_env_map_offset_y = 0.0f;
+float              LH3DObject::g_env_map_z_rot = 0.0f;
+int                g_just_draw_phys = 0;
+int                special_jc_x = 0;
+int                special_jc_y = 0;
 bool32_t           LH3DObject::g_b_open;
 int                LH3DObject::g_count_complex_object;
 int                LH3DObject::g_count_animated_object;
