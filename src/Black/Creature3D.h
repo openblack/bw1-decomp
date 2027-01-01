@@ -233,6 +233,8 @@ public:
 	static float FightSpeed;
 	// BW1W120 00c64204 BW1M119 01a82a30
 	static LH3DCreature* SparklingCreature;
+	// BW1W120 00c6420c BW1M119 01a829d0
+	static bool32_t LastFightIntersectionPending;
 
 	Creature* creature;
 	float     CurrentSpeed;
