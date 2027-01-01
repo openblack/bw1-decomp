@@ -3,17 +3,7 @@
 #include "CreatureAttitudeConstants.h"
 #include "GameTimeConstants.h"
 
-const float HandLagStiffness = 20.0f;
-const float HandLagDamping = 0.03f;
-const float HandBlendDuration = 0.13f;
-const float DefaultDistanceFromView = 10.0f;
-const float MinDistanceFromView = 2.0f;
-const float FarDistanceFromView = 150.0f;
-
 #include "ControlHand.h"
-
-const float DefaultMaxDistanceFromUser = CHAND_DEFAULT_MAX_DISTANCE_FROM_USER;
-
 #include "CreatureAnimInfo.h"
 
 #include <cstdio>    /* For sprintf */
@@ -67,6 +57,11 @@ const float DefaultMaxDistanceFromUser = CHAND_DEFAULT_MAX_DISTANCE_FROM_USER;
 #include "VirtualInfluence.h" /* For GVirtualInfluence */
 #include "alexmfc.h"          /* For struct SetupBox */
 
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>
+#include <P5/P5Motion.h>
+#endif
+
 #ifdef VERSION_BW1WCI
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 200 ? 1 : (line) < 800 ? 2 : 16))
@@ -75,6 +70,11 @@ const float DefaultMaxDistanceFromUser = CHAND_DEFAULT_MAX_DISTANCE_FROM_USER;
 #ifdef VERSION_BW1W130
 #undef ORIGINAL_LINE
 #define ORIGINAL_LINE(line) ((line) + ((line) < 200 ? 6 : (line) < 800 ? 675 : 631))
+
+// BW1W130 00cdf5fc BW1M119 null
+static int GloveTranslationBend;
+// BW1W130 00cdf5f8 BW1M119 null
+static int GloveRotationBend;
 #endif
 
 static int Unused = 0;
@@ -83,21 +83,22 @@ static LHPoint BlendToPos;
 static LHPoint BlendFromPos;
 static LHPoint BlendPos;
 
-// BW1W120 00d13f20
-extern LHPoint HeldObjectOffset;
-// BW1W120 00d13f30
-extern LHPoint HandLandPos;
-
 static char* HandLagText[2] = {"hand lag ON", "hand lag OFF"};
 
 CHand::CHand(LHPoint point, GInterfaceStatus* status) : HandFx(PSysHandFX::CreateHandFX())
 {
+#ifdef VERSION_BW1W130
+	GloveTranslationBend =
+		GetPrivateProfileInt("TRANS_BEND", "translation", CHAND_DEFAULT_TRANSLATION_BEND, CHAND_GLOVE_INI_PATH);
+	GloveRotationBend =
+		GetPrivateProfileInt("TRANS_BEND", "rotation", CHAND_DEFAULT_ROTATION_BEND, CHAND_GLOVE_INI_PATH);
+#endif
 	UseDrawScreenPos = false;
 	DrawScreenPos = LHCoord(0, 0);
 	HandOff = false;
 	HandOrientation = false;
 
-	MorphInit(point, 1, NULL);
+	MorphInit(point, MORPHABLE_TYPE_HAND, NULL);
 
 	CursorOn = false;
 	EditorControl = false;
@@ -117,7 +118,7 @@ CHand::CHand(LHPoint point, GInterfaceStatus* status) : HandFx(PSysHandFX::Creat
 	CreatureBeingGivenTo = NULL;
 	InFixedPosAnimation = false;
 
-	DynamicShadow->CreateDynamicShadow();
+	Get3DObject()->CreateDynamicShadow();
 
 	DistanceScale = 1.0f;
 	MouseSprite = NULL;
@@ -197,7 +198,7 @@ uint32_t CHand::LoadBinary(char* filename, bool32_t start_creation)
 		}
 		if (specVersion < CHAND_SPEC_VERSION)
 		{
-			sprintf(specPath, "data\\hndspec%d.txt", specVersion);
+			sprintf(specPath, CHAND_SPEC_PATH, specVersion);
 			oldInfo = NEW(1139) AnimInfo;
 			if (!oldInfo->Read(specPath))
 			{
@@ -208,7 +209,7 @@ uint32_t CHand::LoadBinary(char* filename, bool32_t start_creation)
 			}
 		}
 	}
-	sprintf(specPath, "data\\hndspec%d.txt", CHAND_SPEC_VERSION);
+	sprintf(specPath, CHAND_SPEC_PATH, CHAND_SPEC_VERSION);
 	AnimInfo* info = NEW(1150) AnimInfo;
 	if (!info->Read(specPath))
 	{
@@ -518,8 +519,18 @@ void CHand::PrepareForDrawing()
 	static bool handHiddenByEditor = false;
 	if (GGame::g_game->MapEditorActive || GGame::g_game->HelpEditorActive)
 	{
-		LHCoord mousePos = LHSys.mouse.DefaultPos;
-		if (mousePos.x < CHAND_EDITOR_PANEL_WIDTH)
+		int mouseX;
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive)
+		{
+			mouseX = nXPos;
+		}
+		else
+#endif
+		{
+			mouseX = LHSys.mouse.Pos().X();
+		}
+		if (mouseX < CHAND_EDITOR_PANEL_WIDTH)
 		{
 			if (!CursorOn)
 			{
@@ -560,15 +571,25 @@ void CHand::PrepareForDrawing()
 	{
 		ScreenPos = DrawScreenPos;
 	}
+#ifdef VERSION_BW1W130
+	else if (LHSystem::GloveActive)
+	{
+		ScreenPos = LHCoord(nXPos, nYPos);
+	}
+#endif
 	else
 	{
 		ScreenPos = LHSys.mouse.Pos();
 	}
-	ScreenPosChanged = PreviousScreenPos.x != ScreenPos.x;
+#ifdef VERSION_BW1W130
+	ScreenPosChanged = PreviousScreenPos.X() != ScreenPos.X() || PreviousScreenPos.Y() != ScreenPos.Y();
+#else
+	ScreenPosChanged = PreviousScreenPos.X() != ScreenPos.X() || PreviousScreenPos.X() != ScreenPos.X();
+#endif
 
 	LHPoint direction;
 	GUtils::SetUnitDirectionVectorFromScreenPoint(ScreenPos, &direction);
-	if (fabs(direction.x) > CHAND_MIN_HEADING_DIRECTION || fabs(direction.z) > CHAND_MIN_HEADING_DIRECTION)
+	if (fabs(direction.X()) > CHAND_MIN_HEADING_DIRECTION || fabs(direction.Z()) > CHAND_MIN_HEADING_DIRECTION)
 	{
 		Heading = heading_from_direction_vector(direction);
 	}

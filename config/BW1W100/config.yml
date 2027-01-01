@@ -676,6 +676,26 @@ add_relocations:
     type: x86_abs32
     target: '?Definitions@GContainerInfo@@2PAV1@A'
     addend: 0x50
+# CHand::MorphTexture calls the folded MorphTextureOutsideInfluence method.
+  - source: 0x00456EC5
+    type: x86_rel32
+    target: '?MorphTextureOutsideInfluence@CHand@@QAEXXZ'
+# CHand::PrepareForDrawing calls the folded GetInterface method.
+  - source: 0x00457583
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# CHand::Draw calls the folded GetInterface method.
+  - source: 0x00458024
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
+# CHand::LoadBinary calls the folded ReadRegistrySettings method.
+  - source: 0x004583BA
+    type: x86_rel32
+    target: '?ReadRegistrySettings@CHand@@QAEXXZ'
+# CHand::DrawTheHeldObject calls the folded GetInterface method.
+  - source: 0x00458CE3
+    type: x86_rel32
+    target: '?GetInterface@GInterfaceStatus@@QAEPAVGInterface@@XZ'
 # The CreatureInfo destructor loop starts one past the end of Infos.
   - source: 0x0045D757
     type: x86_abs32
@@ -4552,6 +4572,16 @@ add_relocations:
   - source: 0x00806BF4
     type: x86_abs32
     target: '?IsStillValid@CameraModePath@@UAEHXZ'
+# HandStateInvisible's vftable in ControlHand.cpp uses three folded functions.
+  - source: 0x0080AD88
+    type: x86_abs32
+    target: '?DrawTheHeldObject@HandState@@UAEXXZ'
+  - source: 0x0080AD90
+    type: x86_abs32
+    target: '?Update@HandStateInvisible@@UAEXMPAULHMatrix@@@Z'
+  - source: 0x0080AD94
+    type: x86_abs32
+    target: '?AllowCameraTricons@HandState@@UAE_NXZ'
 # DanceShapeInfos' loaded shapes point at MakeShape::LoadShape, folded into Animal::SetStateSpeed.
   - source: 0x008137E4
     type: x86_abs32

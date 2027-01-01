@@ -52,6 +52,8 @@ public:
 
 static_assert(sizeof(HandStateHolding) == 0x114, "Data type is of wrong size");
 
+// BW1W120 00d13f20 BW1M119 01b19eb0
+extern LHPoint HeldObjectOffset;
 // BW1W120 00d13f30 BW1M119 01b19ec0
 extern LHPoint HandLandPos;
 
