@@ -684,6 +684,9 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_FOOTBALL_PITCH:
+#ifdef VERSION_BW1W100
+		return 0.0f;
+#else
 		if (GGame::FootballEnabled)
 		{
 			if (FootballPitch != NULL || numSites != 0)
@@ -696,6 +699,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 			return 0.0f;
 		}
 		break;
+#endif
 	case ABODE_TYPE_SPELL_DISPENSER:
 		if (town_centre.Get() == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
 		    WorkshopList.count == 0)
@@ -872,8 +876,12 @@ void Town::ResetAllDiscipleStates()
 	{
 		FOREACH_LH_LIST_HEAD(Villager, villager, abode->villagers)
 		{
+#ifdef VERSION_BW1W100
+			if (GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState == true)
+#else
 			if (villager->IsDisciple() &&
 			    GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState == true)
+#endif
 			{
 				villager->SetVillagerDisciple(NULL, VILLAGER_DISCIPLE_NONE, 0);
 			}
@@ -4037,7 +4045,11 @@ void Town::ShuffleVillagersAroundAbodes()
 	int count = 0;
 	FOREACH_LH_LIST_HEAD(Abode, abode, AbodeList)
 	{
+#ifdef VERSION_BW1W100
+		if (abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+#else
 		if (abode->IsFunctional() && abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+#endif
 		{
 			count++;
 		}
@@ -4050,8 +4062,12 @@ void Town::ShuffleVillagersAroundAbodes()
 	int           index = 0;
 	FOREACH_LH_LIST_HEAD(Abode, candidate, AbodeList)
 	{
+#ifdef VERSION_BW1W100
+		if (candidate->GetInfo()->MaxChildrenInAbode + candidate->GetInfo()->MaxVillagersInAbode != 0)
+#else
 		if (candidate->IsFunctional() &&
 		    candidate->GetInfo()->MaxChildrenInAbode + candidate->GetInfo()->MaxVillagersInAbode != 0)
+#endif
 		{
 			shuffle[index].abode = candidate;
 			shuffle[index].DesireToGainMale = candidate->CalculateDesireToGainMale();
