@@ -42330,6 +42330,7 @@ lbl_00B45614 = .data:0x00B45614; // type:object size:0x21 data:string
 ??_R0?AVSpellDispenser@@@8 = .data:0x00B45688; // type:object size:0x1D
 lbl_00B456A5 = .data:0x00B456A5; // type:object size:0x3
 ??_C@_0CA@IHKN@C?3?2dev?2black?2SpellDispenser?4cpp?$AA@ = .data:0x00B456A8; // type:object size:0x20 scope:global data:string
+??_C@_0BM@PDIK@C?3?2dev?2black?2SpellFlock?4cpp?$AA@ = .data:0x00B456C8; // type:object size:0x1C scope:global data:string
 ??_C@_0BL@HDJM@C?3?2dev?2black?2SpellFood?4cpp?$AA@ = .data:0x00B456E4; // type:object size:0x1B scope:global data:string
 ??_C@_0BN@DLDD@C?3?2dev?2black?2SpellForest?4cpp?$AA@ = .data:0x00B45700; // type:object size:0x1D scope:global data:string
 ??_R0?AVGSpellIconInfo@@@8 = .data:0x00B45720; // type:object size:0x1D

@@ -49888,6 +49888,7 @@ lbl_00C1162C = .data:0x00C1162C; // type:object size:0x21 data:string
 ??_R0?AVSpellDispenser@@@8 = .data:0x00C116A0; // type:object size:0x1D comdat
 lbl_00C116BD = .data:0x00C116BD; // type:object size:0x3
 ??_C@_0CA@NLNG@C?3?2dev?2Black?2SpellDispenser?4cpp?$AA@ = .data:0x00C116C0; // type:object size:0x20 scope:global data:string comdat
+??_C@_0BM@IMEI@C?3?2dev?2Black?2SpellFlock?4cpp?$AA@ = .data:0x00C116E0; // type:object size:0x1C scope:global data:string
 ??_C@_0BL@LBCC@C?3?2dev?2Black?2SpellFood?4cpp?$AA@ = .data:0x00C116FC; // type:object size:0x1B scope:global data:string comdat
 ??_C@_0BN@DDEM@C?3?2dev?2Black?2SpellForest?4cpp?$AA@ = .data:0x00C11718; // type:object size:0x1D scope:global data:string comdat
 ??_R0?AVGSpellIconInfo@@@8 = .data:0x00C11738; // type:object size:0x1D comdat
