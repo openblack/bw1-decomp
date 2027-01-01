@@ -8,6 +8,15 @@
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
+#define SKIRMISH_PLAYGROUND_DIRECTORY   ".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_DIRECTORY_W L".\\scripts\\playgrounds\\"
+#define SKIRMISH_PLAYGROUND_EXTENSION   ".txt"
+#define SKIRMISH_PLAYGROUND_EXTENSION_W L".txt"
+#ifdef VERSION_BW1WCI
+#define SKIRMISH_FALLBACK_DIRECTORY "..\\scripts\\playgrounds\\"
+#define SKIRMISH_TYKE_MIND          ".\\Scripts\\CreatureMind\\T%s"
+#endif
+
 // Forward Declares
 
 struct SetupBigButton;
@@ -19,6 +28,9 @@ enum SKIRMISH_GAME_BOX_CONTROL_ID
 {
 	SKIRMISH_GAME_BOX_CONTROL_ID_LIST = 0,
 	SKIRMISH_GAME_BOX_CONTROL_ID_TEXT = 1,
+#ifdef VERSION_BW1WCI
+	SKIRMISH_GAME_BOX_CONTROL_ID_TYKE = 303,
+#endif
 	SKIRMISH_GAME_BOX_CONTROL_ID_START = 998,
 	SKIRMISH_GAME_BOX_CONTROL_ID_BACK = 999,
 };
@@ -34,8 +46,8 @@ public:
 #ifdef VERSION_BW1WCI
 	SetupCheckBox* TykeCheckBox; /* 0x30 */
 #endif
-	char16_t MapPath[_MAX_PATH]; /* 0x30 */
-	bool     StartRequested;     /* 0x238 */
+	wchar_t MapPath[_MAX_PATH]; /* 0x30 */
+	bool    StartRequested;     /* 0x238 */
 
 	// BW1W120 00cd0b88
 	static SkirmishGameBox* Instance;
@@ -58,9 +70,9 @@ public:
 	}
 
 	// BW1W120 00544990 BW1M119 null
-	void Open(char16_t* title);
+	void Open(wchar_t* title);
 	// BW1W120 00544a80 BW1M119 015c1600
-	void AddLine(char16_t* name, char16_t* path);
+	void AddLine(wchar_t* name, wchar_t* path);
 	// BW1W120 00544df0 BW1M119 015c0f10
 	void __stdcall Callback(int message, SetupBox* box, SetupControl* control, int data1, int data2);
 };

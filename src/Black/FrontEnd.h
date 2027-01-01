@@ -10,6 +10,9 @@
 
 #include <re_common.h> /* For bool32_t */
 
+#define FRONT_END_PIN_TEXTURE  "data\\textures\\pin.raw"
+#define FRONT_END_ADDRESS_BOOK "%s\\addressbook.lhe"
+
 // Forward Declares
 
 class CDBox;
@@ -66,7 +69,7 @@ enum MAIN_MENU_TAB
 };
 
 // BW1W120 0053b4a0 BW1M119 015ccb10
-char* WCHAR2CHAR(char16_t* text);
+char* WCHAR2CHAR(wchar_t* text);
 // BW1W120 00545500 BW1M119 null
 void DeleteDirectoryContents(char* path);
 // BW1W120 00545630 BW1M119 null
@@ -81,7 +84,6 @@ bool32_t ProcessMainMenuTabs(int message, SetupBox* box, SetupControl* control, 
 void AddMainMenuTabs(int selected);
 
 #define FRONT_END_TOOL_TIP_LENGTH          128
-#define FRONT_END_TEXT_BUFFER_SIZE         1024
 #define FRONT_END_PROFILE_NAME_EDIT_LENGTH 29
 
 struct FrontEnd
@@ -155,7 +157,7 @@ struct FrontEnd
 	// BW1W120 00cd0b1c
 	static SkirmishGameBox* SkirmishDialog;
 	// BW1W120 00cd3a18
-	static char16_t PreviousProfile[];
+	static wchar_t PreviousProfile[];
 
 	// BW1W120 0053b4d0 BW1M119 015cba60
 	static void Init();

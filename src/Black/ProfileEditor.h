@@ -3,7 +3,7 @@
 
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t */
-#include <uchar.h>  /* For char16_t */
+#include <stddef.h>
 
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 
@@ -22,7 +22,7 @@ enum PROFILE_EDITOR_CONTROL_ID
 	PROFILE_EDITOR_CONTROL_ID_CLOSE = 1,
 	PROFILE_EDITOR_CONTROL_ID_NEW = 2,
 	PROFILE_EDITOR_CONTROL_ID_DELETE = 3,
-	PROFILE_EDITOR_CONTROL_ID_QUIT = 4,
+	PROFILE_EDITOR_CONTROL_ID_START_GAME = 4,
 	PROFILE_EDITOR_CONTROL_ID_NAME = 5,
 	PROFILE_EDITOR_CONTROL_ID_SYMBOL = 123,
 	PROFILE_EDITOR_CONTROL_ID_TATTOO = 998,
@@ -32,23 +32,23 @@ enum PROFILE_EDITOR_MESSAGE_BOX
 {
 	PROFILE_EDITOR_MESSAGE_BOX_NONE = 0,
 	PROFILE_EDITOR_MESSAGE_BOX_DELETE = 1,
-	PROFILE_EDITOR_MESSAGE_BOX_2 = 2,
-	PROFILE_EDITOR_MESSAGE_BOX_3 = 3,
-	PROFILE_EDITOR_MESSAGE_BOX_4 = 4,
-	PROFILE_EDITOR_MESSAGE_BOX_QUIT = 5,
-	PROFILE_EDITOR_MESSAGE_BOX_6 = 6,
+	PROFILE_EDITOR_MESSAGE_BOX_PROFILE_SELECTION = 2,
+	PROFILE_EDITOR_MESSAGE_BOX_RESTART_NOTICE = 3,
+	PROFILE_EDITOR_MESSAGE_BOX_CONFIRM_RESTART = 4,
+	PROFILE_EDITOR_MESSAGE_BOX_START_GAME = 5,
+	PROFILE_EDITOR_MESSAGE_BOX_MULTIPLAYER_SYMBOL_NOTICE = 6,
 };
 
 class ProfileEditor : public DialogBoxBase
 {
 public:
-	SetupList*      ProfileList;   /* 0x10 */
-	SetupBigButton* CloseButton;   /* 0x14 */
-	SetupBigButton* NewButton;     /* 0x18 */
-	SetupBigButton* DeleteButton;  /* 0x1c */
-	SetupBigButton* QuitButton;    /* 0x20 */
-	SetupEdit*      NameEdit;      /* 0x24 */
-	SetupPicture*   SymbolPicture; /* 0x28 */
+	SetupList*      ProfileList;     /* 0x10 */
+	SetupBigButton* CloseButton;     /* 0x14 */
+	SetupBigButton* NewButton;       /* 0x18 */
+	SetupBigButton* DeleteButton;    /* 0x1c */
+	SetupBigButton* StartGameButton; /* 0x20 */
+	SetupEdit*      NameEdit;        /* 0x24 */
+	SetupPicture*   SymbolPicture;   /* 0x28 */
 	uint32_t        field_0x2c;
 	SetupControl*   TooltipControls[PROFILE_EDITOR_NUM_TOOLTIPS]; /* 0x30 */
 	SetupBigButton* TattooButton;                                 /* 0x50 */
@@ -65,7 +65,7 @@ public:
 	// BW1W120 00cd0b05
 	static bool NewProfileShown;
 	// BW1W120 00cd069c
-	static char16_t InUseProfile[0x20];
+	static wchar_t InUseProfile[0x20];
 	// BW1W120 00bea290
 	static int InUseProfileIndex;
 	// BW1W120 00bea298

@@ -9,22 +9,24 @@
 #include "DialogBoxBase.h" /* For struct DialogBoxBase */
 #include "JCMisc.h"        /* For struct TattooInfo */
 
+#define TATTOO_COLOUR_FILE "data\\tattoocols.raw"
+
 #define TATTOO_EDITOR_NUM_PICTURES     16
 #define TATTOO_EDITOR_NUM_TATTOOS      8
 #define TATTOO_EDITOR_COLOUR_DATA_SIZE 0x3000
 
-#define TATTOO_EDITOR_NO_SLOT                0xf
-#define TATTOO_EDITOR_LOOK_TIME              1500
-#define TATTOO_EDITOR_MAX_IDLE_ACTIONS       10
-#define TATTOO_EDITOR_IDLE_TIME              20000
-#define TATTOO_EDITOR_FACING_THRESHOLD       -0.2f
-#define TATTOO_EDITOR_MAX_HOVER_DISTANCE     0x1000
-#define TATTOO_EDITOR_INITIAL_HOVER_DISTANCE 0x7ffffff
-#define TATTOO_EDITOR_FACE_TIME              1800
-#define TATTOO_EDITOR_CAMERA_TIME_SCALE      0.0003f
-#define TATTOO_EDITOR_CAMERA_DAMPING         -8.0f
-#define TATTOO_EDITOR_COLOUR_COLUMNS         32
-#define TATTOO_EDITOR_COLOUR_ROWS            128
+#define TATTOO_EDITOR_NO_SLOT                        0xf
+#define TATTOO_EDITOR_LOOK_TIME                      1500
+#define TATTOO_EDITOR_MAX_IDLE_ACTIONS               10
+#define TATTOO_EDITOR_IDLE_TIME                      20000
+#define TATTOO_EDITOR_FACING_THRESHOLD               -0.2f
+#define TATTOO_EDITOR_MAX_HOVER_DISTANCE_SQUARED     0x1000
+#define TATTOO_EDITOR_INITIAL_HOVER_DISTANCE_SQUARED 0x7ffffff
+#define TATTOO_EDITOR_FACE_TIME                      1800
+#define TATTOO_EDITOR_CAMERA_TIME_SCALE              0.0003f
+#define TATTOO_EDITOR_CAMERA_DAMPING                 -8.0f
+#define TATTOO_EDITOR_COLOUR_COLUMNS                 32
+#define TATTOO_EDITOR_COLOUR_ROWS                    128
 
 enum TATTOO_EDITOR_CONTROL_ID
 {
@@ -62,8 +64,8 @@ public:
 	int                HoveredTattoo;                                   /* 0x3214 */
 	int                HoveredTattooX;                                  /* 0x3218 */
 	int                HoveredTattooY;                                  /* 0x321c */
-	int                HoveredDistance;                                 /* 0x3220 */
-	int                field_0x3224;
+	int                HoveredDistanceSquared;                          /* 0x3220 */
+	float              field_0x3224;
 
 	// BW1W120 00cd0b70
 	static TattooEditor* Instance;

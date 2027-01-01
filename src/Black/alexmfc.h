@@ -307,7 +307,7 @@ struct SetupThing
 	                    unsigned long color_3, unsigned long color_4, unsigned long use_alpha, unsigned long adjust);
 	// BW1W120 00413360 BW1M119 013da240
 	static void DrawTab(int x_min, int y_min, int x_max, int y_max, bool32_t selected, bool32_t first_in_row,
-	                    bool32_t last_in_row, char16_t* label, int color, bool32_t opaque);
+	                    bool32_t last_in_row, wchar_t* label, int color, bool32_t opaque);
 	// BW1W120 00413c20 BW1M119 0158faa0
 	static void DrawBevBox(int x_min, int y_min, int x_max, int y_max, int style, int outline_thickness,
 	                       int horizontal_outline, unsigned long color);
@@ -320,7 +320,7 @@ struct SetupControl
 	int             id; /* 0x18 */
 	int             Style;
 	int             text_size; /* 0x20 */
-	char16_t        label[0x100];
+	wchar_t         label[0x100];
 	const char16_t* tooltip; /* 0x224 */
 	bool            focus;
 	bool            hidden;
@@ -334,7 +334,7 @@ struct SetupControl
 	// Override methods
 
 	// BW1W120 004092f0 BW1M119 01145230
-	virtual void SetToolTip(const char16_t* tooltip) { this->tooltip = tooltip; }
+	virtual void SetToolTip(wchar_t* tooltip) { this->tooltip = tooltip; }
 	// BW1W120 00409210 BW1M119 014ddb40
 	virtual void SetToolTip(uint32_t tooltip_id);
 	// BW1W120 00409300 BW1M119 013b74a0
@@ -366,7 +366,7 @@ struct SetupControl
 	// Constructors
 
 	// BW1W120 00409250 BW1M119 013576b0
-	SetupControl(int id, int x, int y, int width, int height, const char16_t* label);
+	SetupControl(int id, int x, int y, int width, int height, wchar_t* label);
 
 	// Non-virtual methods
 
@@ -553,8 +553,7 @@ struct SetupStaticText : public SetupControl
 	int         DisplayTextSize; /* 0x240 */
 
 	// BW1W120 inlined BW1M119 013304b0
-	SetupStaticText(int id, int x, int y, int width, int height, const char16_t* label,
-	                TEXTJUSTIFY justify = TEXTJUSTIFY_LEFT)
+	SetupStaticText(int id, int x, int y, int width, int height, wchar_t* label, TEXTJUSTIFY justify = TEXTJUSTIFY_LEFT)
 		: SetupControl(id, x, y, width, height, label)
 	{
 		text_justify = justify;
@@ -591,7 +590,7 @@ struct SetupButton : public SetupControl
 	// Constructors
 
 	// BW1W120 004098b0 BW1M119 01416ad0
-	SetupButton(int id, int x, int y, int width, int height, const char16_t* label, int user_value);
+	SetupButton(int id, int x, int y, int width, int height, wchar_t* label, int user_value);
 };
 
 enum SETUP_SLIDER_STYLE
@@ -652,9 +651,9 @@ struct SetupList : public SetupControl
 	int  NumItems; /* 0x250 */
 	int  Capacity;
 #if defined(VERSION_BW1WCI)
-	char16_t (*item_labels)[0x200];
+	wchar_t (*item_labels)[0x200];
 #else
-	char16_t (*item_labels)[0x100];
+	wchar_t (*item_labels)[0x100];
 #endif
 	int*             ItemHeights;
 	void**           TagData;
@@ -719,7 +718,7 @@ struct SetupList : public SetupControl
 			DeleteString(NumItems - 1);
 	}
 	// BW1W120 00641510 BW1M119 013e2860
-	void AddString(const char16_t* text, unsigned char red, unsigned char green, unsigned char blue)
+	void AddString(wchar_t* text, unsigned char red, unsigned char green, unsigned char blue)
 	{
 		InsertString(NumItems, text);
 		SetCol(NumItems - 1, (red << 16) + (green << 8) + blue);
@@ -752,11 +751,11 @@ struct SetupList : public SetupControl
 	// BW1W120 0040ad60 BW1M119 010b7200
 	void DeleteString(int index);
 	// BW1W120 0040ae70 BW1M119 0159b800
-	void InsertString(int index, const char16_t* text);
+	void InsertString(int index, wchar_t* text);
 	// BW1W120 0040b000 BW1M119 01312fb0
-	void SetString(int index, const char16_t* text);
+	void SetString(int index, wchar_t* text);
 	// BW1W120 inlined BW1M119 inlined
-	void GetString(int index, char16_t* text)
+	void GetString(int index, wchar_t* text)
 	{
 		if (index >= 0 && index < NumItems)
 			wcscpy(text, item_labels[index]);
@@ -870,7 +869,7 @@ struct SetupEdit : public SetupControl
 	// Constructors
 
 	// BW1W120 0040c220 BW1M119 01154d10
-	SetupEdit(int id, int x, int y, int width, int height, const char16_t* label, int editable);
+	SetupEdit(int id, int x, int y, int width, int height, wchar_t* label, bool32_t editable);
 
 	// Non-virtual methods
 
@@ -888,8 +887,8 @@ struct SetupEdit : public SetupControl
 	void UnderlineRange(short, int, int);
 	// BW1W120 null BW1M119 01390f80
 	void UpdateActiveInlineInputArea(char16_t*, int, int, TextRangeArray*);
-	// BW1W120 inlined BW1M119 inlined
-	void SetText(const char16_t* text)
+	// BW1W120 inlined BW1M119 01486270
+	void SetText(const wchar_t* text)
 	{
 		wcsncpy(label, text, 0xff);
 		label[0xff] = 0;
@@ -999,7 +998,7 @@ struct SetupMP3Button : public SetupButton
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	SetupMP3Button(int id, int x, int y, int width, int height, const char16_t* label, int user_value, int icon_index)
+	SetupMP3Button(int id, int x, int y, int width, int height, wchar_t* label, int user_value, int icon_index)
 		: SetupButton(id, x, y, width, height, label, user_value)
 	{
 		color = SetupThing::DefaultColor;
@@ -1036,7 +1035,7 @@ struct SetupBigButton : public SetupButton
 	// Constructors
 
 	// BW1W120 0040d260 BW1M119 013894e0
-	SetupBigButton(int id, int x, int y, const char16_t* label, int size, int text_position, int style);
+	SetupBigButton(int id, int x, int y, wchar_t* label, int size, int text_position, int style);
 
 	// Non-virtual methods
 
@@ -1107,7 +1106,7 @@ struct SetupVBarGraph : public SetupButton
 	// Constructors
 
 	// BW1W120 0040ef00 BW1M119 01142980
-	SetupVBarGraph(int id, int x, int y, int width, int height, const char16_t* label);
+	SetupVBarGraph(int id, int x, int y, int width, int height, wchar_t* label);
 };
 
 struct SetupHSBarGraph : public SetupVBarGraph
@@ -1122,7 +1121,7 @@ struct SetupHSBarGraph : public SetupVBarGraph
 	// Constructors
 
 	// BW1W120 inlined BW1M119 inlined
-	SetupHSBarGraph(int id, int x, int y, int width, int height, const char16_t* label)
+	SetupHSBarGraph(int id, int x, int y, int width, int height, wchar_t* label)
 		: SetupVBarGraph(id, x, y, width, height, label)
 	{
 	}
@@ -1207,7 +1206,7 @@ struct SetupHLineGraph : public SetupButton
 	// Constructors
 
 	// BW1W120 0040e510 BW1M119 013e6fd0
-	SetupHLineGraph(int id, int x, int y, int width, int height, const char16_t* label, bool percent_mode);
+	SetupHLineGraph(int id, int x, int y, int width, int height, wchar_t* label, bool percent_mode);
 };
 
 struct SetupTabButton : public SetupButton
@@ -1231,8 +1230,8 @@ struct SetupTabButton : public SetupButton
 	// Constructors
 
 	// BW1W120 0040f5e0 BW1M119 01413250
-	SetupTabButton(int id, int x, int y, int width, int height, const char16_t* label, int selected, int first_in_row,
-	               int last_in_row);
+	SetupTabButton(int id, int x, int y, int width, int height, wchar_t* label, bool32_t selected,
+	               bool32_t first_in_row, bool32_t last_in_row);
 };
 
 // While SetupPicture is zoomed open, its pictures sit in two rings over a fading shadow ring.
@@ -1357,10 +1356,10 @@ struct SetupCheckBox : public SetupButton
 
 	// BW1W120 00410f10 BW1M119 0111a4f0
 #if defined(VERSION_BW1WCI)
-	SetupCheckBox(int id, int x, int y, bool radio_button, int style, const char16_t* label, int size,
+	SetupCheckBox(int id, int x, int y, bool radio_button, int style, wchar_t* label, int size,
 	              int text_size = GetMidTextSize());
 #else
-	SetupCheckBox(int id, int x, int y, bool radio_button, int style, const char16_t* label, int size);
+	SetupCheckBox(int id, int x, int y, bool radio_button, int style, wchar_t* label, int size);
 #endif
 
 	// Non-virtual methods
