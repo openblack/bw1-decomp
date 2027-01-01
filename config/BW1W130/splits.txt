@@ -2554,14 +2554,18 @@ Black/PSysBase.cpp:
 	.bss        start:0x00DCF2D0 end:0x00DCF320
 
 Black/PSysBaseModifiers.cpp:
-	.text       start:0x0067A300 end:0x0067BD90
-	.rdata      start:0x009634DC end:0x00963550
-	.rdata$r    start:0x00A33AF0 end:0x00A33C04
-	.CRT$XCU    start:0x00A47318 end:0x00A47330 align:4
-	.bss        start:0x00DCF320 end:0x00DCF350
+	.text       start:0x0067A300 end:0x0067A4C0
+	.rdata      start:0x009634DC end:0x00963500
+	.rdata$r    start:0x00A33AF0 end:0x00A33B3C
+	.CRT$XCU    start:0x00A47318 end:0x00A47320 align:4
+	.bss        start:0x00DCF320 end:0x00DCF330
 
 Black/PSysBeam.cpp:
-	.text       start:0x0067BD90 end:0x0067C6C0
+	.text       start:0x0067A4C0 end:0x0067C6C0
+	.rdata      start:0x00963500 end:0x00963550
+	.rdata$r    start:0x00A33B40 end:0x00A33C04
+	.CRT$XCU    start:0x00A47320 end:0x00A47330 align:4
+	.bss        start:0x00DCF330 end:0x00DCF350
 
 Black/PSysCreature.cpp:
 	.text       start:0x0067C6C0 end:0x0067E040
