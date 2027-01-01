@@ -93,6 +93,11 @@
 #include "Object.h"
 #include "PCInput.h"
 
+#ifdef VERSION_BW1W130
+#include <P5/P5dll.h>    /* For CP5DLL */
+#include <P5/P5Motion.h> /* For nXPos, nYPos */
+#endif
+
 #ifdef VERSION_BW1WCI
 #include "CreatureIslesBuilding.h"
 #include "Dolphin.h"
@@ -116,6 +121,10 @@ bool32_t __fastcall GetLHPointFromScreenCoord(GLandscape* landscape, Point2D* co
 LH3DColor GetDebugColour();
 // BW1W120 005e5cd0 BW1M119 010484f0
 void ProcessAllObjectsOnCells();
+#ifdef VERSION_BW1WCI
+// BW1WCI 005fd0c0 BW1MCI119 null
+bool32_t IsLandCellUnmasked(const LHPoint& point);
+#endif
 
 class Desintegration;
 
@@ -517,19 +526,48 @@ uint32_t GLandscape::Draw()
 		g_wind_hand.SetLength(power);
 	}
 
-	LH3DObject::g_selected_px = LHSystem::GetMouse().Pos().x;
-	LH3DObject::g_selected_py = LHSystem::GetMouse().Pos().y;
+#ifdef VERSION_BW1W130
+	LHPoint mouse;
+#endif
 	{
 		{
+#ifdef VERSION_BW1W130
+			if (LHSystem::GloveActive)
+			{
+				LH3DObject::g_selected_px = nXPos;
+				LH3DObject::g_selected_py = nYPos;
+				LH3DTech::Get3DPointFromScreen(LHCoord(nXPos, nYPos), mouse, 0.0f);
+			}
+			else
+			{
+#else
 			LHPoint mouse;
-			LH3DTech::Get3DPointFromScreen(LHSystem::GetMouse().Pos(), mouse, 0.0f);
+#endif
+				LH3DObject::g_selected_px = LHSystem::GetMouse().Pos().x;
+				LH3DObject::g_selected_py = LHSystem::GetMouse().Pos().y;
+				LH3DTech::Get3DPointFromScreen(LHSystem::GetMouse().Pos(), mouse, 0.0f);
+#ifdef VERSION_BW1W130
+			}
+#endif
 			LHPoint direction(mouse);
 			direction -= LHPoint(LH3DTech::GetCameraPosition());
 			direction.SetLength(LH3DTech::GetNearClipping());
 			direction += LHPoint(LH3DTech::GetCameraPosition());
 		}
-		special_jc_x = LHSystem::GetMouse().Pos().x;
-		special_jc_y = LHSystem::GetMouse().Pos().y;
+#ifdef VERSION_BW1W130
+		if (LHSystem::GloveActive)
+		{
+			special_jc_x = nXPos;
+			special_jc_y = nYPos;
+		}
+		else
+		{
+#endif
+			special_jc_x = LHSystem::GetMouse().Pos().x;
+			special_jc_y = LHSystem::GetMouse().Pos().y;
+#ifdef VERSION_BW1W130
+		}
+#endif
 		if (GGame::g_game->MyInterface()->GetRenderHand()->DynamicShadow->CarriedObject != NULL)
 		{
 			LHPoint held(HandLandPos);
@@ -669,33 +707,34 @@ uint32_t GLandscape::Draw()
 			object->SetDynamicLighting(false);
 			object->DrawUnderWater();
 			object->SetDynamicLighting(true);
-			object->SetColorSpecular(0xffffffff, 0);
+			object->SetColorSpecular(LH3D_COLOR_WHITE, 0);
 		}
 		if (object != NULL)
 		{
 			FlyingObjects::Add(&pos, FLYING_OBJECTS_INDEX_CREATURE, creature->physical->Creature3d->GetBodyRadius());
 		}
 #ifdef VERSION_BW1WCI
-		if (creature->Friends.GetHead() != NULL && creature->Friends.GetHead()->GetCreature3D() != NULL)
+		if (creature->ConfinedCreatures.GetHead() != NULL &&
+		    creature->ConfinedCreatures.GetHead()->GetCreature3D() != NULL)
 		{
-			LH3DComplexObject* friendObject = creature->Friends.GetHead()->GetCreature3D()->DynamicShadow;
-			long               friendCellX = (long)(friendObject->matrix.GetPos().x / LAND_CELL_SIZE);
-			long               friendCellZ = (long)(friendObject->matrix.GetPos().z / LAND_CELL_SIZE);
-			LandBlock*         friendBlock = LH3DIsland::GetBlock(friendCellX, friendCellZ);
-			if (friendBlock != NULL &&
-			    (!friendBlock->IsVisibleThisFrame() || friendBlock->Distance > LH3DIsland::g_distance_vanish))
+			LH3DComplexObject* tykeObject = creature->ConfinedCreatures.GetHead()->GetCreature3D()->DynamicShadow;
+			long               tykeCellX = (long)(tykeObject->matrix.GetPos().x / LAND_CELL_SIZE);
+			long               tykeCellZ = (long)(tykeObject->matrix.GetPos().z / LAND_CELL_SIZE);
+			LandBlock*         tykeBlock = LH3DIsland::GetBlock(tykeCellX, tykeCellZ);
+			if (tykeBlock != NULL &&
+			    (!tykeBlock->IsVisibleThisFrame() || tykeBlock->Distance > LH3DIsland::g_distance_vanish))
 			{
-				friendBlock = NULL;
+				tykeBlock = NULL;
 			}
-			if (friendBlock != NULL && friendObject != NULL &&
-			    friendObject->matrix.GetPos().y < CREATURE_UNDER_WATER_ALTITUDE &&
-			    friendObject->FizzAmount < CREATURE_UNDER_WATER_MAX_FIZZ)
+			if (tykeBlock != NULL && tykeObject != NULL &&
+			    tykeObject->matrix.GetPos().y < CREATURE_UNDER_WATER_ALTITUDE &&
+			    tykeObject->FizzAmount < CREATURE_UNDER_WATER_MAX_FIZZ)
 			{
-				friendObject->SetColorSpecular(CREATURE_UNDER_WATER_COLOUR, CREATURE_UNDER_WATER_SPECULAR);
-				friendObject->SetDynamicLighting(false);
-				friendObject->DrawUnderWater();
-				friendObject->SetDynamicLighting(true);
-				friendObject->SetColorSpecular(0xffffffff, 0);
+				tykeObject->SetColorSpecular(CREATURE_UNDER_WATER_COLOUR, CREATURE_UNDER_WATER_SPECULAR);
+				tykeObject->SetDynamicLighting(false);
+				tykeObject->DrawUnderWater();
+				tykeObject->SetDynamicLighting(true);
+				tykeObject->SetColorSpecular(LH3D_COLOR_WHITE, 0);
 			}
 		}
 #endif
@@ -1002,6 +1041,20 @@ void GLandscape::Close()
 	LHResetFPU();
 	GameBlock::Close();
 }
+
+#ifdef VERSION_BW1WCI
+bool32_t IsLandCellUnmasked(const LHPoint& point)
+{
+	long      x = (long)(point.x / LAND_CELL_SIZE);
+	long      z = (long)(point.z / LAND_CELL_SIZE);
+	LandCell* cell = LH3DIsland::GetCell(x, z);
+	if (cell != NULL)
+	{
+		return (cell->Flags & LAND_CELL_MASKED) ? false : true;
+	}
+	return false;
+}
+#endif
 
 void GLandscape::Open(char* path)
 {
