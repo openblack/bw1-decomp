@@ -159,6 +159,15 @@ struct LH3DPrimitive
 	int GetVerticesCount() { return NumVertices; }
 	// BW1W120 inlined BW1M119 010cfea0 (LHCombined Release)
 	int GetTriangleCount() { return NumTriangles; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	LH3DTriangle* GetListTriangle() { return Triangles; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	int GetGroupCount() { return NumVertexGroups; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	LH3DGroup* GetListGroup() { return VertexGroups; }
 	// BW1W120 0084a400 BW1M119 0109f120 (LHCombined Release)
 	void ReverseTriangles();
 	// BW1W120 0084a6d0 BW1M119 0109e780 (LHCombined Release)

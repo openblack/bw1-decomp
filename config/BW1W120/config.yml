@@ -2974,6 +2974,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_country@LH3DLandscape@@2PAPAUCountry@1@A'
     addend: 0xC8
+# LH3DMesh::DrawLightMap compares a running corner pointer against the end of its corners.
+  - source: 0x0080A745
+    type: x86_abs32
+    target: '_?corners@?L@??DrawLightMap@LH3DMesh@@QAIHPAUSubMeshDrawData@@HHHH_N@Z@4PAULHPoint@@A'
+    addend: 0x64
 # LH3DTech's front-facing tests: the triangle's g_cache_t_points entries (dtk leaves the lea displacement
 # unrelocated).
   - source: 0x0081A9CC

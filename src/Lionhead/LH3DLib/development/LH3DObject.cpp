@@ -923,7 +923,7 @@ void LH3DStaticObject::Draw()
 	{
 		SetNeedClipping(true);
 	}
-	else if (LH3DRender::g_b_support_TNL && (!RGBA_TORGB(specular) || !RGBA_GETALPHA(specular)))
+	else if (LH3DRender::IsSupportTNL() && (!RGBA_TORGB(specular) || !RGBA_GETALPHA(specular)))
 	{
 		DrawTnL();
 		return;

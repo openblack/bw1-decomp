@@ -170,4 +170,19 @@ inline float LHPoint::GetElevation() const
 	return atan2f(y, horizontal);
 }
 
+// In LHMatrix either body drops WorshipSite::SaveObject (BW1W120) 100 -> 99.904, both also BuildAudioTags -> 99.988.
+inline void __fastcall LHMatrix::PreTranslation(const LHPoint& translation)
+{
+	_41 += translation.x * _11 + translation.y * _21 + translation.z * _31;
+	_42 += translation.x * _12 + translation.y * _22 + translation.z * _32;
+	_43 += translation.x * _13 + translation.y * _23 + translation.z * _33;
+}
+
+inline void LHMatrix::PreTranslation(float x, float y, float z)
+{
+	_41 += x * _11 + y * _21 + z * _31;
+	_42 += x * _12 + y * _22 + z * _32;
+	_43 += x * _13 + y * _23 + z * _33;
+}
+
 #endif /* BW1_DECOMP_LH_MATRIX_HELPERS_INCLUDED_H */

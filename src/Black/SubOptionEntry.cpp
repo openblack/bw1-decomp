@@ -32,11 +32,11 @@ void SubOptionEntry::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t selecte
 		                        TEMPLE_ROOM_HIGHLIGHT_DURATION);
 		uint8_t blue = (uint8_t)((SUB_OPTION_ENTRY_HIGHLIGHT_BLUE_SCALE * TempleRoom::HighlightTime) /
 		                         TEMPLE_ROOM_HIGHLIGHT_DURATION);
-		draw_data.Specular = LH3DColor(red, red, blue);
+		draw_data.Specular = LH3DColor(red, red, blue).GetColor();
 	}
 	else
 	{
-		draw_data.Specular = LH3DColor(0, 0, 0);
+		draw_data.Specular = LH3DColor(0, 0, 0).GetColor();
 	}
 	draw_data.Material = NULL;
 	draw_data.SubMeshIndex = SubMesh;
@@ -56,7 +56,7 @@ void SubOptionEntryButton::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t s
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	if (Pressed)
 	{
 		draw_data.Matrix.Translation(LHPoint(0.0f, 0.0f, SUB_OPTION_ENTRY_PRESSED_DEPTH));
@@ -121,7 +121,7 @@ void SubOptionEntryCheckBoxUnChecked::GetSubMeshData(SubMeshDrawData& draw_data,
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;
@@ -178,7 +178,7 @@ void SubOptionEntryCheckBoxChecked::GetSubMeshData(SubMeshDrawData& draw_data, b
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x58 = 0;
@@ -254,7 +254,7 @@ void SubOptionEntryPicture::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t 
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;
@@ -308,7 +308,7 @@ void SubOptionEntryScroll::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t s
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;
@@ -373,7 +373,7 @@ void SubOptionEntryText::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t sel
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;
@@ -433,7 +433,7 @@ void SubOptionEntryListBox::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t 
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;
@@ -500,7 +500,7 @@ void SubOptionEntryFrame::GetSubMeshData(SubMeshDrawData& draw_data, bool32_t se
 	data.Highlighted = highlighted;
 	SubOptionEntry::GetSubMeshData(draw_data, selected, highlighted);
 	draw_data.SubMeshIndex = SubMesh;
-	draw_data.Color = LH3DColor(0xff, 0xff, 0xff);
+	draw_data.Color = LH3DColor(0xff, 0xff, 0xff).GetColor();
 	draw_data.Matrix.SetIdentity();
 	draw_data.field_0x54 = LH3DColor(0, 0, 0);
 	draw_data.field_0x58 = 0;

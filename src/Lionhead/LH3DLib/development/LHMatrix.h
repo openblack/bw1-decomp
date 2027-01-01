@@ -99,6 +99,12 @@ struct LHMatrix
 		_42 += translation.y;
 		_43 += translation.z;
 	}
+	// Inliner IL size: 141
+	// BW1W120 inlined BW1M119 inlined
+	void __fastcall PreTranslation(const LHPoint& translation);
+	// Inliner IL size: 116
+	// BW1W120 inlined BW1M119 inlined
+	void PreTranslation(float x, float y, float z);
 	// Inliner IL size: 60
 	// BW1W120 004607b0 BW1M119 013eb4b0
 	void __fastcall SetTranslateOnly(const LHPoint& translation)

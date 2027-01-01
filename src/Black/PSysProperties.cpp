@@ -25,9 +25,10 @@ class AppearanceUpdateRule;
 #include "PSysRules.h"         /* For the concrete rules */
 #include "LandscapeCollide.h"
 
-#include <Lionhead/LHFile/ver3.0/LHOSFile.h>         /* For LHFileLength, LHLoadData */
+#include <Lionhead/LHFile/ver3.0/LHOSFile.h> /* For LHFileLength, LHLoadData */
+#ifndef VERSION_BW1W100
 #include <LHALL/Released/Headers/LHReleasedOSFile.h> /* For class LHReleasedOSFile */
-#include <chlasm/ScriptEnums.h>
+#endif
 
 enum PSYS_PROPERTIES_PADDING
 {

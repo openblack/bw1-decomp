@@ -3305,6 +3305,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_country@LH3DLandscape@@2PAPAUCountry@1@A'
     addend: 0xC8
+# LH3DMesh::DrawLightMap compares a running corner pointer against the end of its corners.
+  - source: 0x007FA555
+    type: x86_abs32
+    target: '_?corners@?L@??DrawLightMap@LH3DMesh@@QAIHPAUSubMeshDrawData@@HHHH_N@Z@4PAULHPoint@@A'
+    addend: 0x64
 # BackgroundBox::AddBox addresses g_list_boxes[i].Region (dtk leaves the displacement unrelocated).
   - source: 0x0080E191
     type: x86_abs32

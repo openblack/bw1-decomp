@@ -14,7 +14,6 @@ enum LH3D_TEXTURE_FORMAT
 	LH3D_TEXTURE_FORMAT_32X32_4444,
 	LH3D_TEXTURE_FORMAT_ALWAYS_256X256_4444,
 	LH3D_TEXTURE_FORMAT_256X256_8888,
-	LH3D_TEXTURE_FORMAT_MESH_SKIN = LH3D_TEXTURE_FORMAT_555,
 };
 
 struct TextureFormat
@@ -244,6 +243,15 @@ struct LH3DTexture
 	TextureFormat GetFormat() { return format; }
 	// BW1W120 inlined BW1M119 010b6460 (LHCombined Release)
 	bool32_t IsStatic() { return GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY; }
+	// Inliner IL size: 52
+	// BW1W120 inlined BW1M119 inlined
+	void SetReloadPending()
+	{
+		if (GetType() == LH3D_TEXTURE_TYPE_NAMED || GetType() == LH3D_TEXTURE_TYPE_SYSTEM_MEMORY)
+		{
+			ReloadPending = true;
+		}
+	}
 };
 static_assert(sizeof(LH3DTexture) == 0x140, "Data type is of wrong size");
 

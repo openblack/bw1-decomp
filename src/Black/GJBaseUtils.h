@@ -140,6 +140,8 @@ public:
 		}
 		GJVector<T>::SetSize(size);
 	}
+	// BW1W120 inlined BW1M119 014027c0
+	void SetCapacity(long capacity) { GJVector<T>::SetCapacity(capacity); }
 	// BW1W120 inlined BW1M119 01404990
 	T* Find(const T& value)
 	{

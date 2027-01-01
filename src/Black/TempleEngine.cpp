@@ -108,15 +108,15 @@ void InnerRoom::SetDoorMatrices()
 	{
 		if (i == CurrentDoor)
 		{
-			LH3DMesh::g_my_list_matrix[i].SetRotationY(-angle);
+			LH3DMesh::GetMyListMatrix()[i].SetRotationY(-angle);
 		}
 		else if (i == CurrentDoor + 1)
 		{
-			LH3DMesh::g_my_list_matrix[i].SetRotationY(angle);
+			LH3DMesh::GetMyListMatrix()[i].SetRotationY(angle);
 		}
 		else
 		{
-			LH3DMesh::g_my_list_matrix[i].SetIdentity();
+			LH3DMesh::GetMyListMatrix()[i].SetIdentity();
 		}
 	}
 }
