@@ -3295,7 +3295,7 @@ Black/TownSpellIcon.cpp:
 	.text       start:0x0074D820 end:0x0074DFD0
 	.rdata      start:0x00A19AF4 end:0x00A19AFC
 	.CRT$XCU    start:0x00A4792C end:0x00A47934 align:4
-	.data       start:0x00CA3CC4 end:0x00CA3CF0
+	.data       start:0x00CA3CC4 end:0x00CA3CED
 	.bss        start:0x00E24B78 end:0x00E24B80
 
 Black/TownStats.cpp:

@@ -27,7 +27,7 @@ void fn_00748F60();
 #endif
 
 TownSpellIcon::TownSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info, const GSpellSeedInfo* seed_info,
-                             Town* town, float y_angle, float scale, float percent_built, int under_construction)
+                             Town* town, float y_angle, float scale, float percent_built, bool32_t under_construction)
 	: SpellIcon(coords, icon_info, seed_info, y_angle, scale, percent_built, under_construction)
 {
 	this->town = town;
@@ -52,7 +52,7 @@ void TownSpellIcon::ToBeDeleted(bool32_t delete_now)
 #ifndef VERSION_BW1W100
 TownSpellIcon* TownSpellIcon::Create(const MapCoords& coords, const GSpellIconInfo* icon_info,
                                      const GSpellSeedInfo* seed_info, Town* town, float y_angle, float scale,
-                                     float percent_built, int under_construction)
+                                     float percent_built, bool32_t under_construction)
 {
 	TownSpellIcon* icon =
 		NEW(54) TownSpellIcon(coords, icon_info, seed_info, town, y_angle, scale, percent_built, under_construction);
@@ -83,12 +83,12 @@ char* TownSpellIcon::GetInfoText(char* buffer)
 
 uint32_t TownSpellIcon::SaveObject(LHOSFile& file, const MapCoords* coords)
 {
-	return 1;
+	return true;
 }
 
 TownCentreSpellIcon::TownCentreSpellIcon(const MapCoords& coords, const GSpellIconInfo* icon_info,
                                          const GSpellSeedInfo* seed_info, TownCentre* town_centre, float y_angle,
-                                         float scale, float percent_built, int under_construction)
+                                         float scale, float percent_built, bool32_t under_construction)
 	: TownSpellIcon(coords, icon_info, seed_info, town_centre->GetTown(), y_angle, scale, percent_built,
                     under_construction)
 {
@@ -101,7 +101,7 @@ void TownCentreSpellIcon::SetToZero()
 {
 	for (int i = 0; i < POWER_UP_TYPE_LAST; i++)
 	{
-		PowerUpEnabled[i] = 0;
+		PowerUpEnabled[i] = false;
 	}
 }
 
@@ -118,7 +118,7 @@ void TownCentreSpellIcon::ToBeDeleted(bool32_t delete_now)
 TownCentreSpellIcon* TownCentreSpellIcon::Create(const MapCoords& coords, const GSpellIconInfo* icon_info,
                                                  const GSpellSeedInfo* seed_info, TownCentre* town_centre,
                                                  float y_angle, float scale, float percent_built,
-                                                 int under_construction)
+                                                 bool32_t under_construction)
 {
 	TownCentreSpellIcon* icon = NEW(139) TownCentreSpellIcon(coords, icon_info, seed_info, town_centre, y_angle, scale,
 	                                                         percent_built, under_construction);
