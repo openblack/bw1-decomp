@@ -2,6 +2,7 @@ Sections:
 	.text       type:code align:4096
 	.text$x     type:code vaddr:0x10006FA0 end:0x10018750
 	.rdata      type:rodata align:4096
+	.rdata$a    type:rodata vaddr:0x10019A1C end:0x10019B58
 	.rdata$r    type:rodata vaddr:0x10019B58 end:0x10019D48
 	.xdata$x    type:rodata vaddr:0x10019D48 end:0x1001A6F0
 	.edata      type:rodata vaddr:0x1001A6F0 end:0x1001AB20
@@ -55,6 +56,7 @@ Lionhead/LHDialogLib/version_1.0/LHSystemSpecDialog.cpp:
 	.text       start:0x100046D0 end:0x10004F90
 	.text$x     start:0x10007600 end:0x10007690
 	.rdata      start:0x10019690 end:0x10019830
+	.rdata$a    start:0x10019A1C end:0x10019B58 align:4
 	.xdata$x    start:0x1001A440 end:0x1001A4B0
 	.data       start:0x1001B7CC end:0x1001B820
 

@@ -45,7 +45,7 @@ LHDIALOG_API int LHSystemSpecBox(char* os, char* processor, char* memory, char* 
                                  unsigned long* screen_depth, int* fullscreen, int* enable_network,
                                  unsigned long* video_device, int* use_sound_hardware);
 // BW1W120 100030c0 BW1M119 01130ff0 (LHCombined Release)
-LHDIALOG_API void LHSystemSpecSummaryBox(char* text);
+LHDIALOG_API void LHSystemSpecSummaryBox(char* result);
 // BW1W120 10003250 BW1M119 01130fc0 (LHCombined Release)
 LHDIALOG_API void LHCameraParamsStart();
 // BW1W120 10003330 BW1M119 01130f90 (LHCombined Release)
