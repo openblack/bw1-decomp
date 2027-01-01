@@ -53787,6 +53787,7 @@ _UnusedStaticFloat = .data:0x00DB9E30; // type:object size:0x4 scope:local
 _?villagerSkeletonMesh@?4??Dead@Villager@@UAEHXZ@4PAULH3DMesh@@A = .data:0x00DB9E34; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00DB9E48; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E4C; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00DB9E50; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00DB9E54; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00DB9E58; // type:object size:0x4 scope:local
 _$S_00DB9E60 = .data:0x00DB9E60; // type:object size:0x1 scope:local

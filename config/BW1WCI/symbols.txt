@@ -55760,6 +55760,7 @@ data_0x00e53d68 = .data:0x00E53D68; // type:object size:0x4 scope:local
 data_0x00e53d70 = .data:0x00E53D70; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00E53D78; // type:object size:0x4 scope:local
 data_0x00e53d7c = .data:0x00E53D7C; // type:object size:0x4 scope:local
+_UnusedStatic = .data:0x00E53D80; // type:object size:0x4 scope:local
 _OneOverLogHalf = .data:0x00E53D84; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00E53D88; // type:object size:0x4 scope:local
 _$S_00E53D90 = .data:0x00E53D90; // type:object size:0x1 scope:local
