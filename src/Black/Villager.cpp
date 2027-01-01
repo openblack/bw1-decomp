@@ -1859,9 +1859,9 @@ void Villager::SetAge(unsigned long age)
 			}
 			else
 			{
-				Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(0)),
-				                      LH3DMesh::GetPackedMesh(GetDetailMesh(1)),
-				                      LH3DMesh::GetPackedMesh(GetDetailMesh(2)));
+				Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_HIGH)),
+				                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_NORMAL)),
+				                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_LOW)));
 			}
 		}
 	}
@@ -3179,8 +3179,9 @@ void Villager::SetSkeleton(bool32_t skeleton)
 		}
 		else if (Game3dObject != NULL)
 		{
-			Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(0)), LH3DMesh::GetPackedMesh(GetDetailMesh(1)),
-			                      LH3DMesh::GetPackedMesh(GetDetailMesh(2)));
+			Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_HIGH)),
+			                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_NORMAL)),
+			                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_LOW)));
 		}
 	}
 	SetScaleForAge(GetAge());

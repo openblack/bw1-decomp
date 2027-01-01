@@ -277,7 +277,7 @@ public:
 	// BW1W120 00417540 BW1M119 011374c0
 	virtual MESH_LIST GetMesh() const { return GetInfo()->DetailMeshes[DETAIL_LEVEL_NORMAL]; }
 	// BW1W120 00417550 BW1M119 01137570
-	virtual int GetDetailMesh(int detail) const { return GetInfo()->DetailMeshes[detail]; }
+	virtual int GetDetailMesh(DETAIL_LEVEL detail) const { return GetInfo()->DetailMeshes[detail]; }
 	// BW1W120 00417570 BW1M119 011375f0
 	virtual bool32_t IsScriptState(unsigned long state) const
 	{

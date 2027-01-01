@@ -203,8 +203,9 @@ void SpellSeed::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	Create3DObject();
 	InitialiseIsFixedForMapList();
-	Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(0)), LH3DMesh::GetPackedMesh(GetDetailMesh(1)),
-	                      LH3DMesh::GetPackedMesh(GetDetailMesh(2)));
+	Game3dObject->SetMesh(LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_HIGH)),
+	                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_NORMAL)),
+	                      LH3DMesh::GetPackedMesh(GetDetailMesh(DETAIL_LEVEL_LOW)));
 	SetXYZAnglesAndScale(GetXAngle(), GetYAngle(), GetZAngle(), GetScale());
 	ReplaceMeshGivenSeedType(GetSeedType(), Game3dObject, GetPlayer());
 }
