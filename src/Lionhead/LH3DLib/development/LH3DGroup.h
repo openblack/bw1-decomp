@@ -9,8 +9,10 @@ struct LH3DGroup
 	uint16_t vertex_count; /* 0x0 */
 	uint16_t BoneIndex;
 
+	// Inliner IL size: <= 40
 	// BW1W120 007acdf0 BW1M119 0100d7c0 (LHCombined Release)
 	int GetBoneIndex();
+	// Inliner IL size: <= 40
 	// BW1W120 007ace00 BW1M119 inlined
 	int GetVertexCount();
 };

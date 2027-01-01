@@ -95,9 +95,9 @@ void LH3DObject::SetWindowColor(unsigned long color)
 void LH3DObject::SetNeedSorting(bool32_t value)
 {
 	if (value)
-		Flags1 |= LH3D_OBJECT_FLAGS1_NEED_SORTING;
+		NeedSorting = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_NEED_SORTING;
+		NeedSorting = false;
 }
 
 bool32_t LH3DObject::IsNeedSorting()
@@ -113,9 +113,9 @@ bool32_t LH3DObject::IsDynamicLighting()
 void LH3DObject::SetEnumFlag(bool32_t flag)
 {
 	if (flag)
-		Flags1 |= LH3D_OBJECT_FLAGS1_ENUM_FLAG;
+		EnumFlag = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_ENUM_FLAG;
+		EnumFlag = false;
 }
 
 bool32_t LH3DObject::GetEnumFlag()
@@ -157,9 +157,9 @@ bool32_t LH3DObject::IsCastDynamicShadow()
 void LH3DObject::SetShadowOnTexture(bool32_t shadow_on_texture)
 {
 	if (shadow_on_texture)
-		Flags1 |= LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE;
+		ShadowOnTexture = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE;
+		ShadowOnTexture = false;
 }
 
 bool32_t LH3DObject::IsShadowOnTexture()
@@ -170,9 +170,9 @@ bool32_t LH3DObject::IsShadowOnTexture()
 void LH3DObject::SetShadowOnTextureChroma(bool32_t shadow_on_texture_chroma)
 {
 	if (shadow_on_texture_chroma)
-		Flags1 |= LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE_CHROMA;
+		ShadowOnTextureChroma = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_SHADOW_ON_TEXTURE_CHROMA;
+		ShadowOnTextureChroma = false;
 }
 
 bool32_t LH3DObject::IsShadowOnTextureChroma()
@@ -208,9 +208,9 @@ bool32_t LH3DObject::IsHumanShadowed()
 void LH3DObject::SetHumanShadowed(bool32_t human_shadowed)
 {
 	if (human_shadowed)
-		Flags1 |= LH3D_OBJECT_FLAGS1_HUMAN_SHADOWED;
+		HumanShadowed = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_HUMAN_SHADOWED;
+		HumanShadowed = false;
 }
 
 bool32_t LH3DObject::IsGlowing()
@@ -236,9 +236,9 @@ bool32_t LH3DObject::IsNeedTilling()
 void LH3DObject::SetAnimatedUV(bool32_t animated)
 {
 	if (animated)
-		Flags1 |= LH3D_OBJECT_FLAGS1_ANIMATED_UV;
+		AnimatedUV = true;
 	else
-		Flags1 &= ~LH3D_OBJECT_FLAGS1_ANIMATED_UV;
+		AnimatedUV = false;
 }
 
 void LH3DObject::SetAnimatedUV(float u_speed, float v_speed)

@@ -206,16 +206,21 @@ struct LH3DMesh
 	// BW1W120 00807e10 BW1M119 null
 	static void SavePacks(const char* filename, void* textures, long textures_size, void* meshes, long meshes_size);
 #endif
-	// BW1W120 null BW1M119 01098e40 (LHCombined Release)
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 01098e40 (LHCombined Release)
 	bool32_t IsBoned() const;
 	// BW1W120 00807e40 BW1M119 01068f70 (LHCombined Release)
 	static bool32_t Open();
 	// BW1W120 00807e80 BW1M119 01068e60 (LHCombined Release)
 	static bool32_t Close();
+	// Inliner IL size: <= 40
 	// BW1W120 007acdd0 BW1M119 0100d440 (LHCombined Release)
 	static LHMatrix* GetCurrentMatrix();
 	// BW1W120 inlined BW1M119 01034700 (LHCombined Release)
 	static LHMatrix* GetListMatrix() { return g_current_list_matrix; }
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	static LHMatrix* GetMyListMatrix() { return g_my_list_matrix; }
 	// BW1W120 inlined BW1M119 01029450 (LHCombined Release)
 	static void InitMatrixDrawing() { g_current_matrix = g_current_list_matrix; }
 	// BW1W120 inlined BW1M119 01029220 (LHCombined Release)
@@ -240,10 +245,14 @@ struct LH3DMesh
 	int GetSubmeshCount() { return SubmeshCount; }
 	// BW1W120 inlined BW1M119 inlined
 	long GetVerticesCount();
+	// Inliner IL size: 72
 	// BW1W120 inlined BW1M119 inlined
 	long GetTriangleCount();
 	// BW1W120 0080b250 BW1M119 01064300 (LHCombined Release)
 	void SetAllTextures(LH3DTexture* texture);
+	// Inliner IL size: <= 40
+	// BW1W120 inlined BW1M119 inlined
+	void SetPhysics() { flags |= LH3D_MESH_FLAGS_HAS_PHYSICS; }
 
 	// BW1W120 inlined BW1M119 01010fd0
 	bool32_t IsContainsLandscapeFeature() { return flags & LH3D_MESH_FLAGS_CONTAINS_LANDSCAPE_FEATURE; }
@@ -501,9 +510,6 @@ struct LH3DMesh
 
 // BW1W120 00e9fe58 BW1M119 01212a30 (LHCombined Release)
 extern bool32_t g_b_from_l3d;
-
-// BW1W120 00808890 BW1M119 01066e00 (LHCombined Release)
-void __fastcall ComputeNornal(LH3DMesh* mesh);
 
 // Inliner IL size: 89
 // BW1W120 inlined BW1M119 inlined

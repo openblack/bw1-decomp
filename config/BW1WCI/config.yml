@@ -553,6 +553,8 @@ block_relocations:
   - source: 0x00822BA3
   - source: 0x00822BB7
   - source: 0x00826AB9
+# LH3DMesh::Create's 0xfc8000 is an immediate, not an address in Creature Isle's larger image.
+  - source: 0x00823308
 # LH3DObject::Create's frozen colour 0x6090ff is an immediate, not a pointer into MobileStatic.
   - source: 0x00828342
 # LH3DObject's 0x00FF0000 and 0x00FFFFFF colour masks read as addresses inside NewCols.
@@ -3579,6 +3581,11 @@ add_relocations:
     type: x86_abs32
     target: '?g_list_country@LH3DLandscape@@2PAPAUCountry@1@A'
     addend: 0xC8
+# LH3DMesh::DrawLightMap compares a running corner pointer against the end of its corners.
+  - source: 0x00827435
+    type: x86_abs32
+    target: '_?corners@?L@??DrawLightMap@LH3DMesh@@QAIHPAUSubMeshDrawData@@HHHH_N@Z@4PAULHPoint@@A'
+    addend: 0x64
 # BackgroundBox::AddBox addresses g_list_boxes[i].Region (dtk leaves the displacement unrelocated).
   - source: 0x0083B571
     type: x86_abs32

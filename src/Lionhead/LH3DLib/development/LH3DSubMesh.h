@@ -27,6 +27,13 @@ struct LH3DBone
 };
 static_assert(sizeof(LH3DBone) == 0x3c, "Data type is of wrong size");
 
+enum LH3D_SUB_MESH_LIGHT_MAP_DRAW
+{
+	LH3D_SUB_MESH_LIGHT_MAP_DRAW_LIGHT_MAP,
+	LH3D_SUB_MESH_LIGHT_MAP_DRAW_LIT,
+	LH3D_SUB_MESH_LIGHT_MAP_DRAW_UV_REMAP,
+};
+
 struct LH3DSubMesh
 {
 	uint32_t        Skinned : 1;
@@ -87,8 +94,17 @@ struct LH3DSubMesh
 	long GetTriangleCountDrawable();
 	// BW1W120 0087fbd0 BW1M119 010bade0 (LHCombined Release)
 	void GetTriangleDrawable(long index, LH3DVertex* a, LH3DVertex* b, LH3DVertex* c);
+	// Inliner IL size: 72
 	// BW1W120 00849e60 BW1M119 0106d1b0 (LHCombined Release)
-	long GetTriangleCount();
+	long GetTriangleCount()
+	{
+		long count = 0;
+		for (int i = 0; i < NumPrimitives; i++)
+		{
+			count += primitives_[i]->GetTriangleCount();
+		}
+		return count;
+	}
 	// BW1W120 007acde0 BW1M119 inlined
 	bool32_t HasBones();
 	// BW1W120 inlined BW1M119 01076680 (LHCombined Release)
@@ -254,6 +270,56 @@ struct LH3DSubMesh
 					primitives_[i]->DrawUnclipped();
 				}
 			}
+		}
+	}
+	// Inliner IL size: 99
+	// BW1W120 inlined BW1M119 inlined
+	void Blend(LH3DSubMesh* from, LH3DSubMesh* to, float blend)
+	{
+		g_current_sub_mesh = this;
+		for (int i = 0; i < NumPrimitives; i++)
+		{
+			primitives_[i]->Blend(from->primitives_[i], to->primitives_[i], blend);
+		}
+	}
+	// Inliner IL size: 315
+	// BW1W120 inlined BW1M119 inlined
+	void DrawLightMap(LH3D_SUB_MESH_LIGHT_MAP_DRAW mode, LH3DMaterial* light_map, float* uvs, bool32_t reverse_winding,
+	                  bool check_mouse)
+	{
+		g_current_sub_mesh = this;
+		int i;
+		switch (mode)
+		{
+		default:
+			for (i = 0; i < NumPrimitives; i++)
+			{
+				primitives_[i]->DrawLightMap(light_map, uvs, reverse_winding, check_mouse);
+				uvs += primitives_[i]->GetVerticesCount() * 2;
+			}
+			break;
+		case LH3D_SUB_MESH_LIGHT_MAP_DRAW_LIT:
+			for (i = 0; i < NumPrimitives; i++)
+			{
+				primitives_[i]->DrawLit();
+				if (check_mouse)
+				{
+					primitives_[i]->DoMouseCheck();
+				}
+				uvs += primitives_[i]->GetVerticesCount() * 2;
+			}
+			break;
+		case LH3D_SUB_MESH_LIGHT_MAP_DRAW_UV_REMAP:
+			for (i = 0; i < NumPrimitives; i++)
+			{
+				primitives_[i]->DrawUnlitWithUVRemap();
+				if (check_mouse)
+				{
+					primitives_[i]->DoMouseCheck();
+				}
+				uvs += primitives_[i]->GetVerticesCount() * 2;
+			}
+			break;
 		}
 	}
 	// BW1W120 inlined BW1M119 01077d10 (LHCombined Release)

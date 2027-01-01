@@ -19,8 +19,8 @@ struct SubMeshDrawData
 {
 	int                SubMeshIndex; /* 0x0 */
 	SUB_MESH_DRAW_TYPE Type;
-	LH3DColor          Color;
-	LH3DColor          Specular;
+	unsigned long      Color;
+	unsigned long      Specular;
 	LHMatrix           Matrix;   /* 0x10 */
 	LH3DMaterial*      Material; /* 0x40 */
 	float              RemapMinU;

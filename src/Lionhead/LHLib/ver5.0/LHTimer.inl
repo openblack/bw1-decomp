@@ -19,6 +19,11 @@ inline void LHTimer::Reset(uint32_t value)
 	Stop();
 }
 
+inline float LHTimer::GetSpeedUpFactor()
+{
+	return Running() ? SpeedUpFactor : SpeedUpFactor2;
+}
+
 inline void LHTimer::Stop()
 {
 	if (Running())
@@ -43,11 +48,6 @@ inline int LHTimer::MSeconds()
 inline bool32_t LHTimer::Running()
 {
 	return SpeedUpFactor != 0.0f;
-}
-
-inline float LHTimer::GetSpeedUpFactor()
-{
-	return Running() ? SpeedUpFactor : SpeedUpFactor2;
 }
 
 inline void LHTimer::SetSpeedUpFactor(float factor)

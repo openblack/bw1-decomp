@@ -7,6 +7,7 @@
 #include "LH3DMath.h"                  /* For InverseSquareRoot */
 #include "LH3DMem.h"                   /* For LH3DMem */
 #include "LH3DMesh.h"                  /* For struct LH3DMesh */
+#include "LH3DMeshVertices.h"          /* For LH3DMesh::GetTriangleCount */
 #include "LH3DPrimitive.h"             /* For struct LH3DPrimitive */
 #include "LH3DStaticMorphableObject.h" /* For class LH3DStaticMorphableObject */
 #include "LH3DSubMesh.h"               /* For struct LH3DSubMesh */
@@ -20,11 +21,7 @@ LH3DObjectCollide* LH3DObjectCollide::Create(LH3DObject* object)
 	}
 
 	LH3DMesh* mesh = object->GetMesh();
-	long      count = 0;
-	for (int i = 0; i < mesh->SubmeshCount; i++)
-	{
-		count += mesh->submeshes[i]->GetTriangleCount();
-	}
+	long      count = mesh->GetTriangleCount();
 
 	LH3DObjectCollide* collide = (LH3DObjectCollide*)LH3DMem::Alloc(sizeof(LH3DObjectCollide));
 	memset(collide, 0, sizeof(LH3DObjectCollide));
@@ -35,15 +32,15 @@ LH3DObjectCollide* LH3DObjectCollide::Create(LH3DObject* object)
 	int      index = 0;
 	int      firstVertex = 0;
 	bool32_t initialised = false;
-	for (int s = 0; s < object->GetMesh()->SubmeshCount; s++)
+	for (int s = 0; s < object->GetMesh()->GetSubmeshCount(); s++)
 	{
-		LH3DSubMesh* submesh = object->GetMesh()->submeshes[s];
-		for (int p = 0; p < submesh->NumPrimitives; p++)
+		LH3DSubMesh* submesh = object->GetMesh()->GetListPtrSubmesh()[s];
+		for (int p = 0; p < submesh->GetPrimitiveCount(); p++)
 		{
-			LH3DPrimitive* primitive = submesh->primitives_[p];
-			for (int t = 0; t < primitive->NumTriangles; t++)
+			LH3DPrimitive* primitive = submesh->GetListPtrPrimitive()[p];
+			for (int t = 0; t < primitive->GetTriangleCount(); t++)
 			{
-				LH3DTriangle* triangle = &primitive->Triangles[t];
+				LH3DTriangle* triangle = &primitive->GetListTriangle()[t];
 				LHPoint       a = primitive->GetListVertex()[triangle->GetA()].position;
 				LHPoint       b = primitive->GetListVertex()[triangle->GetB()].position;
 				LHPoint       c = primitive->GetListVertex()[triangle->GetC()].position;
@@ -76,22 +73,12 @@ LH3DObjectCollide* LH3DObjectCollide::Create(LH3DObject* object)
 				collide->Triangles[index].Init(&a, &b, &c);
 				index++;
 			}
-			firstVertex += primitive->NumVertices;
+			firstVertex += primitive->GetVerticesCount();
 		}
 	}
 
 	collide->Sorting();
 	return collide;
-}
-
-long LH3DSubMesh::GetTriangleCount()
-{
-	long count = 0;
-	for (int i = 0; i < NumPrimitives; i++)
-	{
-		count += primitives_[i]->GetTriangleCount();
-	}
-	return count;
 }
 
 void LH3DObjectCollide::Release()
