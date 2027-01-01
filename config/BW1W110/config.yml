@@ -1050,6 +1050,16 @@ add_relocations:
     type: x86_abs32
     target: '?Infos@GFlowersInfo@@2PAV1@A'
     addend: 0x250
+# GFieldInfo::Infos' destructor loop starts one past the last entry.
+  - source: 0x00525847
+    type: x86_abs32
+    target: '?Infos@GFieldInfo@@2PAV1@A'
+    addend: 0x298
+# GFieldTypeInfo::Infos' destructor loop starts one past the last entry.
+  - source: 0x00525927
+    type: x86_abs32
+    target: '?Infos@GFieldTypeInfo@@2PAV1@A'
+    addend: 0x7F8
 # The switches in FireFly::UpdateDrawPos and ProcessFly have case blocks that dtk misses.
   - source: 0x00528827
     type: x86_abs32

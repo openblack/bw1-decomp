@@ -1,4 +1,3 @@
-#include "FieldInfo.h"
 #include "FieldTypeInfo.h"
 #include "MapCellConstants.h"
 #include "GameTimeConstants.h"
@@ -50,12 +49,6 @@
 
 GFieldInfo     GFieldInfo::Infos[2];
 GFieldTypeInfo GFieldTypeInfo::Infos[FIELD_INFO_TYPE_LAST];
-
-GBaseInfo* GFieldTypeInfo::GetBaseInfo(uint32_t& num_infos)
-{
-	num_infos = ARRAY_SIZE(GFieldInfo::Infos);
-	return Infos;
-}
 
 Field::Field(const MapCoords& coords, const GFieldTypeInfo* type_info, const GAbodeInfo* abode_info, Town* town,
              float y_angle, float food, int wood)
@@ -185,7 +178,11 @@ bool32_t Field::IsLockedInInteract()
 
 bool32_t Field::CanBeHiddenIn()
 {
+#ifdef VERSION_BW1W100
+	return IsFunctional();
+#else
 	return false;
+#endif
 }
 
 uint32_t Field::GetSaveType()
@@ -283,14 +280,14 @@ static LH3DColor FieldGrowingColor(0x79, 0x91, 0x19);
 static LH3DColor FieldSproutedColor(0xff, 0xff, 0xff);
 
 // BW1W120 005284c0 BW1M119 0101e260
-static uint32_t BlendColor(long amount, LH3DColor* from, LH3DColor* to);
+uint32_t BlendColor(long amount, LH3DColor* from, LH3DColor* to);
 
-static uint32_t BlendColor(long amount, LH3DColor* from, LH3DColor* to)
+uint32_t BlendColor(long amount, LH3DColor* from, LH3DColor* to)
 {
 	LH3DColor color(0, 0, 0);
-	color.r = (from->r * (255 - amount) + to->r * amount) / 255;
-	color.g = (from->g * (255 - amount) + to->g * amount) / 255;
-	color.b = (from->b * (255 - amount) + to->b * amount) / 255;
+	color.r = (from->r * (LH3D_COLOR_CHANNEL_MAX - amount) + to->r * amount) / LH3D_COLOR_CHANNEL_MAX;
+	color.g = (from->g * (LH3D_COLOR_CHANNEL_MAX - amount) + to->g * amount) / LH3D_COLOR_CHANNEL_MAX;
+	color.b = (from->b * (LH3D_COLOR_CHANNEL_MAX - amount) + to->b * amount) / LH3D_COLOR_CHANNEL_MAX;
 	return color.GetColor();
 }
 
@@ -308,12 +305,12 @@ void Field::Draw()
 		GrowthTarget = -blend;
 		if (Ripeness < type_info->SproutedRipeness)
 		{
-			color = BlendColor((long)(255.0f * blend), &FieldGrowingColor, &FieldRipeColor);
+			color = BlendColor((long)(LH3D_COLOR_CHANNEL_MAX * blend), &FieldGrowingColor, &FieldRipeColor);
 		}
 		else if (Ripeness < type_info->RipeRipeness)
 		{
 			blend = (Ripeness - type_info->SproutedRipeness) / (type_info->RipeRipeness - type_info->SproutedRipeness);
-			color = BlendColor((long)(255.0f * blend), &FieldGrowingColor, &FieldSproutedColor);
+			color = BlendColor((long)(LH3D_COLOR_CHANNEL_MAX * blend), &FieldGrowingColor, &FieldSproutedColor);
 		}
 		else
 		{
@@ -322,23 +319,27 @@ void Field::Draw()
 		if (swaying)
 		{
 			int angle = ((uint32_t)this >> 16) & (TREE_NUM_ANGLES - 1);
-			savedX = Game3dObject->matrix._21;
-			savedZ = Game3dObject->matrix._23;
-			Game3dObject->matrix._21 = GetScale() * SwayX[angle] * 1.75f;
-			Game3dObject->matrix._23 = GetScale() * SwayZ[angle] * 1.75f;
+			savedX = Game3dObject->matrix.GetVectorY().X();
+			savedZ = Game3dObject->matrix.GetVectorY().Z();
+			float swayX = GetScale() * SwayX[angle] * 1.75f;
+			Game3dObject->matrix.GetVectorY().x = swayX;
+			float swayZ = GetScale() * SwayZ[angle] * 1.75f;
+			Game3dObject->matrix.GetVectorY().z = swayZ;
 		}
 		GrowthZoomer.SetDestination(GrowthTarget, 1.0f);
 		GrowthZoomer.Update(LH3DTech::GetGameTimeInc() / 1000.0f);
 		float growth = GrowthZoomer.GetCurrentValue();
-		float savedY = Game3dObject->matrix._42;
+		float savedY = Game3dObject->matrix.GetPos().Y();
 		if (growth < -0.8f)
 		{
 			Game3dObject->SetDrawWithGlobalAlpha(true);
-			((LH3DColor*)&Game3dObject->color)->a = (uint8_t)(long)(((growth + 0.8f) * 2.0f + 1.0f) * 255.0f);
+			((LH3DColor*)&Game3dObject->color)->a =
+				(uint8_t)(long)(((growth + 0.8f) * 2.0f + 1.0f) * LH3D_COLOR_CHANNEL_MAX);
 			growth = -0.8f;
 		}
 		LH3DMesh* mesh = Game3dObject->GetMesh();
-		Game3dObject->matrix._42 += Game3dObject->scale * mesh->BoundingBox.size.y * growth * 2.0f;
+		float     scale = Game3dObject->scale;
+		Game3dObject->matrix.GetPos().y += scale * mesh->GetBoundingBox().size.Y() * growth * 2.0f;
 		Game3dObject->SnowLevelScale = 0x40;
 		Game3dObject->MaxSnowLevel = 0x40;
 		FireEffect* fire = fire_effect.Get();
@@ -357,11 +358,11 @@ void Field::Draw()
 			object->CombineColorFromPos(color.GetColor(), 0);
 			object->AddForDrawing(this);
 		}
-		Game3dObject->matrix._42 = savedY;
+		Game3dObject->matrix.GetPos().y = savedY;
 		if (swaying)
 		{
-			Game3dObject->matrix._21 = savedX;
-			Game3dObject->matrix._23 = savedZ;
+			Game3dObject->matrix.GetVectorY().x = savedX;
+			Game3dObject->matrix.GetVectorY().z = savedZ;
 		}
 	}
 }

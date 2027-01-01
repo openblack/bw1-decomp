@@ -4,6 +4,7 @@
 #include <assert.h> /* For static_assert */
 #include <stdint.h> /* For uint32_t, uint8_t */
 
+#include "FieldInfo.h"         /* For GFieldInfo::Infos */
 #include "MultiMapFixedInfo.h" /* For struct GMultiMapFixedInfo */
 #include "InfoLoaders.h"       /* For INFO_DATA_BLOCK */
 
@@ -41,7 +42,11 @@ public:
 	// Override methods
 
 	// BW1W120 00527d30 BW1M119 010d63c0
-	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos);
+	virtual GBaseInfo* GetBaseInfo(uint32_t& num_infos)
+	{
+		num_infos = ARRAY_SIZE(GFieldInfo::Infos);
+		return Infos;
+	}
 	// BW1W120 00528e50 BW1M119 010d8a90
 	virtual bool32_t IsOkToCreateAtPos(const MapCoords& coords, float y_angle, float scale) const;
 

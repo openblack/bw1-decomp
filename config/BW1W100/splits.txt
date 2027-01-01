@@ -1111,7 +1111,7 @@ Black/Field.cpp:
 	.rdata      start:0x00818228 end:0x00818BFC
 	.rdata$r    start:0x008DFCF8 end:0x008DFE0C
 	.CRT$XCU    start:0x008F6550 end:0x008F6570 align:4
-	.data       start:0x00B16F68 end:0x00B16FDC
+	.data       start:0x00B16F68 end:0x00B16FDB
 	.bss        start:0x00BF03B0 end:0x00BF0E60
 
 Black/FireFly.cpp:
