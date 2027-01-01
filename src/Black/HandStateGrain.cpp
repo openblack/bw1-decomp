@@ -32,17 +32,20 @@ HandStateGrain::HandStateGrain(CHand* hand) : HandStateHolding(hand)
 	PourRaise = 0.0f;
 	PourTilt = 0.0f;
 
-	GJArray<float> envelope;
-	envelope.SetSize(8);
-	envelope.Entry(0) = 0.0f;
-	envelope.Entry(1) = 0.0f;
-	envelope.Entry(2) = 0.2f;
-	envelope.Entry(3) = 1.0f;
-	envelope.Entry(4) = 0.8f;
-	envelope.Entry(5) = 1.0f;
-	envelope.Entry(6) = 1.0f;
-	envelope.Entry(7) = 0.0f;
-	PourEnvelope.SetFromArray(envelope);
+	GJArray<float> timeValuePairs;
+	timeValuePairs.SetSize(8);
+	timeValuePairs.Entry(0) = 0.0f;
+	timeValuePairs.Entry(1) = 0.0f;
+
+	timeValuePairs.Entry(2) = 0.2f;
+	timeValuePairs.Entry(3) = 1.0f;
+
+	timeValuePairs.Entry(4) = 0.8f;
+	timeValuePairs.Entry(5) = 1.0f;
+
+	timeValuePairs.Entry(6) = 1.0f;
+	timeValuePairs.Entry(7) = 0.0f;
+	PourEnvelope.SetFromArray(timeValuePairs);
 }
 
 float HandStateGrain::GetRaiseForRender()
@@ -209,8 +212,8 @@ static LHPoint LastHandPos;
 
 void HandStateGrain::Update(float dt, LHMatrix* buffer)
 {
-	LHPoint oldPos = Hand->position;
-	LHPoint oldMovement = HandMovement;
+	LHPoint previousPosition = Hand->position;
+	LHPoint previousMovement = HandMovement;
 
 	if (!Hand->HeldObject)
 	{
@@ -221,30 +224,31 @@ void HandStateGrain::Update(float dt, LHMatrix* buffer)
 
 	Hand->ThrowInfo.HandPos = Hand->position;
 	LastHandPos = Hand->position;
-	HandMovement = Hand->position - oldPos;
+	HandMovement = Hand->position - previousPosition;
 
 	float   invDt = (1.0f / dt);
-	LHPoint velocity = (Hand->position - oldPos) * invDt;
+	LHPoint velocity = (Hand->position - previousPosition) * invDt;
 	HandVelocity.Update(dt, velocity);
 	Hand->ThrowInfo.ThrowVelocity = HandVelocity.GetValue();
 
-	LHPoint sideways = LHPoint(oldMovement.z, 0.0f, -oldMovement.x);
+	LHPoint lateralAxis = LHPoint(previousMovement.z, 0.0f, -previousMovement.x);
 	float   lateral = 0.0f;
-	if (sideways.Normalize())
+	if (lateralAxis.Normalize())
 	{
-		lateral = HandMovement * sideways;
+		lateral = HandMovement * lateralAxis;
 	}
 	lateral *= invDt * invDt;
 	LateralAcceleration.Update(dt, lateral);
 
-	float   angle = 0.0f;
-	LHPoint oldDirection = LHPoint(oldMovement.x, 0.0f, oldMovement.z);
-	LHPoint direction = LHPoint(HandMovement.x, 0.0f, HandMovement.z);
-	if (oldDirection.GetNormeSq() > 0.0001f && direction.GetNormeSq() > 0.0001f)
+	float   turnAngle = 0.0f;
+	LHPoint previousHorizontal = LHPoint(previousMovement.x, 0.0f, previousMovement.z);
+	LHPoint currentHorizontal = LHPoint(HandMovement.x, 0.0f, HandMovement.z);
+	if (previousHorizontal.GetNormeSq() > 0.0001f && currentHorizontal.GetNormeSq() > 0.0001f)
 	{
-		angle = acos(direction * oldDirection / (direction.GetNorme() * oldDirection.GetNorme()));
+		turnAngle = acos(currentHorizontal * previousHorizontal /
+		                 (currentHorizontal.GetNorme() * previousHorizontal.GetNorme()));
 	}
-	TurnRate.Update(dt, angle * invDt);
+	TurnRate.Update(dt, turnAngle * invDt);
 
 	float   speed = HandVelocity.GetValue().GetNorme();
 	LHPoint spin = LHPoint(0.0f, 0.0f, 0.0f);
