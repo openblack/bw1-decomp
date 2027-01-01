@@ -175,17 +175,41 @@ void Tree::SetToZero()
 	CollideData = NULL;
 }
 
+static inline void SetImportance(Game3DObject* object, float importance)
+{
+	object->importance = importance;
+}
+
+static inline void SetRenderFlag(Game3DObject* object, LH3D_OBJECT_FLAGS2 flag, bool32_t enabled)
+{
+	if (enabled)
+	{
+		object->Flags2 |= flag;
+	}
+	else
+	{
+		object->Flags2 &= ~flag;
+	}
+}
+
 void Tree::CallVirtualFunctionsForCreation(const MapCoords& coords)
 {
 	SingleMapFixed::CallVirtualFunctionsForCreation(coords);
 	Game3dObject->SetDynamicLighting(false);
 	Game3dObject->SetShadowOnTextureChroma(true);
 	Game3dObject->SetCastDynamicShadow(false);
-	SetPositionOnMap(Game3dObject, coords, GetYAngle(), GetScale());
+	float         scale = GetScale();
+	float         yAngle = GetYAngle();
+	Game3DObject* object = Game3dObject;
+	{
+		LHPoint point;
+		GLandscape::ConvertMapCoordToLandscapePoint(coords, point);
+		object->LH3DObject::SetPosition(point, yAngle, scale);
+	}
 	Game3dObject->SetPaper(true);
 	AngleIndex = (int)(GetYAngle() * (TREE_NUM_ANGLES / TWO_PI) + 0.5f);
-	Game3dObject->importance = -0.1f;
-	Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_NEED_CLIPPING;
+	SetImportance(Game3dObject, TREE_IMPORTANCE);
+	SetRenderFlag(Game3dObject, LH3D_OBJECT_FLAGS2_NEED_CLIPPING, true);
 }
 
 float Tree::GetRoutePlanRadius(Creature* creature)
@@ -237,7 +261,7 @@ void Tree::PreDraw()
 	LHPoint camTarget = *LH3DTech::GetCameraTarget();
 	LHPoint sun = LH3DTech::GetSun();
 	LHPoint light = camTarget - sun;
-	LHPoint view(LH3DTech::GetTargetVector()->x, 0.0f, LH3DTech::GetTargetVector()->z);
+	LHPoint view(LH3DTech::GetTargetVector()->X(), 0.0f, LH3DTech::GetTargetVector()->Z());
 	light.Normalize();
 	view.Normalize();
 	float dot = light * view;
@@ -290,9 +314,10 @@ void Tree::Draw()
 				LHPoint direction = Game3dObject->matrix.GetPos();
 				direction -= flyingPos;
 				direction *= InverseSquareRoot(direction.GetSquareNorm());
-				LHPoint  down(0.0f, -1.0f, 0.0f);
-				float    angle = LH3DMath::GetYAngle(&down, &direction) + HALF_PI_F;
-				float    bend = 1.0f - (TREE_BEND_MIN + distance * (radius - TREE_BEND_MIN) / radius) / radius;
+				float angle = LH3DMath::GetYAngle(&LHPoint(0.0f, -1.0f, 0.0f), &direction);
+				angle += HALF_PI_F;
+				float    bendDistance = TREE_BEND_MIN + ((distance * (radius - TREE_BEND_MIN)) / radius);
+				float    bend = 1.0f - (bendDistance / radius);
 				LHMatrix matrix;
 				matrix.SetRotationY(GetYAngle() - angle);
 				matrix.PostRotateX(FlyingObjectBendAngle * bend);
@@ -318,7 +343,7 @@ void Tree::Draw()
 				LHPoint camera;
 				GGame::g_game->GetCamera()->GetPosition(camera);
 				camera -= Game3dObject->matrix.GetPos();
-				GGlobal::Global.audio->SamplePlayAnimEffect(this, sqrt(camera * camera), sound, 0,
+				GGlobal::Global.audio->SamplePlayAnimEffect(this, camera.GetNorme(), sound, 0,
 				                                            GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_EDITOR),
 				                                            0, 0.0f, 0.0f);
 				bent = true;
@@ -367,8 +392,8 @@ void Tree::Draw()
 		    (float)fabs(camera.y - pos.y) < TREE_RUSTLE_HEIGHT && GetHeight() > TREE_RUSTLE_MIN_HEIGHT)
 		{
 			long sound[SOUND_KEY_LENGTH] = {0, 0, IMPACT_SOUND_HITTER_TREE_RUSTLE, 0, IMPACT_SOUND_EVENT_TREE_RUSTLE};
-			LHPoint toCamera(pos.x - camera.x, pos.y - camera.y, pos.z - camera.z);
-			GGlobal::Global.audio->SamplePlayAnimEffect(this, sqrt(toCamera * toCamera), sound, 0,
+			LHPoint toCamera = pos - camera;
+			GGlobal::Global.audio->SamplePlayAnimEffect(this, toCamera.GetNorme(), sound, 0,
 			                                            GGlobal::Global.audio->GetBank(AUDIO_SFX_BANK_TYPE_EDITOR), 1,
 			                                            0.0f, 0.0f);
 		}
@@ -379,7 +404,7 @@ void Tree::DrawOutOfMap(bool selectable)
 {
 	if (Game3dObject != NULL)
 	{
-		Game3dObject->Flags2 |= LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
+		SetRenderFlag(Game3dObject, LH3D_OBJECT_FLAGS2_OUT_OF_MAP, true);
 		if (IsARootedObject())
 		{
 			DeadTree::DrawRoots(Game3dObject);
@@ -399,7 +424,7 @@ void Tree::DrawOutOfMap(bool selectable)
 		}
 		if (Game3dObject != NULL)
 		{
-			Game3dObject->Flags2 &= ~LH3D_OBJECT_FLAGS2_OUT_OF_MAP;
+			SetRenderFlag(Game3dObject, LH3D_OBJECT_FLAGS2_OUT_OF_MAP, false);
 		}
 	}
 }
