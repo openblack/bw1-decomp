@@ -462,10 +462,10 @@ bool UR_CreatureSpellGeneric::ModifyAtomCollection(AtomCollection* collection) c
 	}
 
 	LHPoint centre = (maxPos + minPos) * 0.5f;
-	centre.y = minPos.Y();
+	centre.Set(centre.X(), minPos.Y(), centre.Z());
 	LHPoint size = maxPos - minPos;
 	float   height = size.Y();
-	size.y = 0.0f;
+	size.Set(size.X(), 0.0f, size.Z());
 	float radius = size.GetNorme() * 0.5f;
 
 	AtomCore* next;
