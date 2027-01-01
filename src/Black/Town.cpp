@@ -4,7 +4,7 @@
 #include "Town.h"
 
 #include <limits.h> /* For INT_MAX */
-#include <math.h>   /* For fabs */
+#include <math.h>   /* For fabs, fabsf */
 #include <stddef.h> /* For NULL */
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For qsort */
@@ -89,13 +89,17 @@
 #undef ORIGINAL_LINE
 // 1.10 has one line fewer somewhere between the GameRand at 508 and the one at 2865.
 #define ORIGINAL_LINE(line) ((line) < 2865 ? (line) : (line) - 1)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 508 ? 1 : (line) < 2865 ? 15 : (line) < 3947 ? 18 : (line) < 5142 ? 24 : 25))
 #endif
 
 GTownInfo GTownInfo::Definitions[1];
 
 uint32_t Town::CheckSum;
 
-Town::Town() : next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+Town::Town()
 {
 	SetToZero();
 }
@@ -107,12 +111,12 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIBE_TYPE tribe_type, char* name,
            unsigned long id, bool32_t zero_base_influence)
 #endif
-	: Container(coords, info, player), next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+	: Container(coords, info, player)
 {
 	SetToZero();
 	belief.Init(this);
 	desire.Init(this);
-	field_0xea8 = 0;
+	field_0xea8 = NULL;
 	ID = id;
 	if (player == NULL)
 	{
@@ -123,6 +127,9 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 	this->tribe_type = tribe_type;
 #ifndef VERSION_BW1W100
 	ZeroBaseInfluence = zero_base_influence;
+#endif
+#ifdef VERSION_BW1WCI
+	InfluenceMultiplier = 1.0f;
 #endif
 	influence = GetBaseInfluence();
 	AddTownToPlayer(player);
@@ -148,7 +155,7 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 
 void Town::DeleteDependancys()
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->ToBeDeleted(0);
 	}
@@ -177,6 +184,12 @@ void Town::DeleteDependancys()
 	MeetingList.ToBeDeletedEach();
 	PlannedList.ToBeDeletedEach();
 	BuildingSiteList.ToBeDeletedAll();
+#ifdef VERSION_BW1WCI
+	for (LHLinkedNode<FishFarm*>* node = FishFarms.GetStart(); node != NULL; node = node->next.Get())
+	{
+		node->payload->SetTown(NULL);
+	}
+#endif
 	FishFarms.RemoveAll();
 	SpellIconList.DeleteAll();
 	FlockList.RemoveAll();
@@ -204,7 +217,11 @@ void Town::DeleteDependancys()
 	}
 	GGame::g_game->GameLists.TownList.Remove(this);
 	forests.RemoveAll();
+#ifdef VERSION_BW1WCI
+	ArtifactList.ToBeDeletedEachLinked();
+#else
 	ArtifactList.RemoveAll();
+#endif
 	MissionaryList.DeleteAll();
 }
 
@@ -226,7 +243,7 @@ void Town::AddStructureToTown(MultiMapFixed* structure)
 		AbodeList.AddToFirst(abode);
 		stats.LastAbodeAddedTurn = GGame::g_game->data.GameTurn;
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->AddStructure(structure);
 	}
@@ -269,6 +286,12 @@ void Town::RemoveStructureFromTown(MultiMapFixed* structure)
 		{
 			RemoveWorkshop(workshop);
 		}
+#ifdef VERSION_BW1WCI
+		if (dynamic_cast<StoragePit*>(structure) != NULL)
+		{
+			SetStoragePit(NULL);
+		}
+#endif
 		AbodeList.Remove(abode);
 		if (AbodeList.count == 0 && PlannedList.count == 0 && stats.NumAdults + stats.NumChildren == 0)
 		{
@@ -280,7 +303,7 @@ void Town::RemoveStructureFromTown(MultiMapFixed* structure)
 		}
 	}
 	structure->SetTown(NULL);
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->RemoveStructure(structure);
 	}
@@ -381,29 +404,30 @@ int Town::PopulateTown(unsigned long count)
 	{
 		count = stats.VillagerSpaceLeftInAbodes;
 	}
-	TRIBE_TYPE    tribe = tribe_type;
 	uint32_t      totalWeight = 0;
-	int           numWeights = 0;
 	TownJobWeight weights[VILLAGER_JOB_LAST];
-	for (int job = 0; job < VILLAGER_JOB_LAST; job++)
+	int           job;
+	int           numWeights;
+	for (job = 0, numWeights = 0; job < VILLAGER_JOB_LAST; job++)
 	{
-		for (GVillagerInfo* info = GVillagerInfo::InfoList; info < &GVillagerInfo::InfoList[VILLAGER_INFO_LAST]; info++)
+		GVillagerInfo* info = GVillagerInfo::GetInfo();
+		for (uint32_t i = 0; i < VILLAGER_INFO_LAST; i++, info++)
 		{
-			if (info->TribeType == tribe)
+			if (GVillagerInfo::GetInfo()[i].TribeType == tribe_type)
 			{
-				VILLAGER_JOB jobType = GJobInfo::InfoList[info->PrimaryJob].VillagerJobs[0];
+				VILLAGER_JOB jobType = GJobInfo::GetInfo()[GVillagerInfo::GetInfo()[i].PrimaryJob].VillagerJobs[0];
 				if (jobType == VILLAGER_JOB_HOUSEWIFE)
 				{
 					femaleInfo = info;
 				}
 				if (GetInfo()->JobWeights[job] != 0 && job == jobType)
 				{
-					if (GJobInfo::InfoList[info->PrimaryJob].VillagerJobs[0] == VILLAGER_JOB_LEADER)
+					if (GJobInfo::GetInfo()[info->PrimaryJob].VillagerJobs[0] == VILLAGER_JOB_LEADER)
 					{
 						maleInfo = info;
 					}
-					totalWeight += GetInfo()->JobWeights[job];
 					weights[numWeights].Job = job;
+					totalWeight += GetInfo()->JobWeights[job];
 					weights[numWeights].CumulativeWeight = totalWeight;
 					weights[numWeights].Info = info;
 					numWeights++;
@@ -413,10 +437,11 @@ int Town::PopulateTown(unsigned long count)
 		}
 	}
 	qsort(weights, numWeights, sizeof(TownJobWeight), TownJobWeight::QSortCompare);
+	int most;
 	if (femaleInfo != NULL)
 	{
 		uint32_t females = GetInfo()->FemalePercentage * count / 100;
-		int      most = 0;
+		most = 0;
 		bool32_t full;
 		do
 		{
@@ -451,7 +476,7 @@ int Town::PopulateTown(unsigned long count)
 	}
 males:
 	GVillagerInfo* info = maleInfo;
-	for (;;)
+	while (true)
 	{
 		if (info == NULL)
 		{
@@ -466,9 +491,8 @@ males:
 			}
 			info = weights[i].Info;
 		}
-		int      most = 0;
-		bool32_t full;
-		do
+		bool32_t full = false;
+		for (most = 0; !full; most++)
 		{
 			full = true;
 			int tried = 0;
@@ -477,22 +501,24 @@ males:
 				if (abode->AdultCount < ((const GAbodeInfo*)abode->info)->MaxVillagersInAbode && abode->IsFunctional())
 				{
 					tried++;
-					if (abode->NumVillagersOfSex(SEX_MALE) > most)
+					if (abode->NumVillagersOfSex(SEX_MALE) <= most)
+					{
+						pos = abode->GetDoorPos();
+						pos.SetAltitude(0);
+						Villager* villager = Villager::Create(pos, info, info->TeenAge, false);
+						if (villager != NULL)
+						{
+							abode->AddVillagerToAbode(villager);
+							if (++created >= (int)count)
+							{
+								return created;
+							}
+							goto next;
+						}
+					}
+					else
 					{
 						full = false;
-						continue;
-					}
-					pos = abode->GetDoorPos();
-					pos.SetAltitude(0);
-					Villager* villager = Villager::Create(pos, info, info->TeenAge, false);
-					if (villager != NULL)
-					{
-						abode->AddVillagerToAbode(villager);
-						if (++created >= (int)count)
-						{
-							return created;
-						}
-						goto next;
 					}
 				}
 			}
@@ -500,8 +526,7 @@ males:
 			{
 				return created;
 			}
-			most++;
-		} while (!full);
+		}
 	next:
 		info = NULL;
 	}
@@ -583,7 +608,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_TOTEM:
-		if (GetPlayer()->IsNeutral() || totem.Get() != NULL || numSites != 0 || town_centre != NULL)
+		if (GetPlayer()->IsNeutral() || totem.Get() != NULL || numSites != 0 || town_centre.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
@@ -655,12 +680,15 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_TOWN_CENTRE:
-		if (town_centre != NULL || numSites != 0 || totem.Get() != NULL)
+		if (town_centre.Get() != NULL || numSites != 0 || totem.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
 		break;
 	case ABODE_TYPE_FOOTBALL_PITCH:
+#ifdef VERSION_BW1W100
+		return 0.0f;
+#else
 		if (GGame::FootballEnabled)
 		{
 			if (FootballPitch != NULL || numSites != 0)
@@ -673,8 +701,9 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 			return 0.0f;
 		}
 		break;
+#endif
 	case ABODE_TYPE_SPELL_DISPENSER:
-		if (town_centre == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
+		if (town_centre.Get() == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
 		    WorkshopList.count == 0)
 		{
 			desire = 0.0f;
@@ -849,8 +878,12 @@ void Town::ResetAllDiscipleStates()
 	{
 		FOREACH_LH_LIST_HEAD(Villager, villager, abode->villagers)
 		{
+#ifdef VERSION_BW1W100
+			if (GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState == true)
+#else
 			if (villager->IsDisciple() &&
 			    GVillagerInfo::GetDiscipleInfo()[villager->DiscipleType].UsesNothingToDoState == true)
+#endif
 			{
 				villager->SetVillagerDisciple(NULL, VILLAGER_DISCIPLE_NONE, 0);
 			}
@@ -1081,7 +1114,7 @@ void Town::ConvertUnstartedAbodesToPlanned()
 			}
 		}
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->OnConvertUnstartedAbodesToPlanned();
 	}
@@ -1522,6 +1555,11 @@ uint32_t Town::SaveObject(LHOSFile& file, const MapCoords& offset)
 			        CongregationPos.ConvertToText(coordText), playerText);
 			GSetup::WriteToFile(this, file, text, strlen(text));
 		}
+#ifdef VERSION_BW1WCI
+		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_SET_A_TOWNS_INFLUENCE_MULTIPLIER), ID,
+		        InfluenceMultiplier);
+		GSetup::WriteToFile(this, file, text, strlen(text));
+#endif
 	}
 	return saved;
 }
@@ -1680,6 +1718,9 @@ void Town::SetToZero()
 #endif
 	WorshipCount = 0;
 	influence = 0.0f;
+#ifdef VERSION_BW1WCI
+	InfluenceMultiplier = 1.0f;
+#endif
 	tribe_type = TRIBE_TYPE_NONE;
 	NearestTown = NULL;
 	totem = NULL;
@@ -1815,7 +1856,7 @@ void Town::UpdateAggressor(const EffectValues& values, float aggressor_value)
 		aggressor_value *= OtherPlayersAggressorScale;
 		OtherPlayersAggressorScale *= 0.9f;
 	}
-	GGuidance::TownAttackSFX(*GGame::g_game->MyInterface()->status, *this, (EffectValues&)values);
+	GGuidance::TownAttackSFX(*GGame::g_game->MyInterface()->GetStatus(), *this, (EffectValues&)values);
 	LastAttackingPlayer = player;
 	LastAttackedTurn = GGame::g_game->data.GameTurn;
 	interact->UpdateDamageDone((EffectValues&)values, aggressor_value);
@@ -2046,7 +2087,7 @@ void Town::SetWorshipSite(WorshipSite* site)
 	{
 		AddBuildingSite(site);
 	}
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		town_centre->CreateTotemIfNecessary();
 	}
@@ -2246,7 +2287,7 @@ void Town::GiveSpellSeedType(SPELL_SEED_TYPE seed_type, const int (&held)[POWER_
 
 bool32_t Town::IsSpaceForNewTownCentreSpell()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		return town_centre->GetNumberOfSpells() < MAX_TOWN_CENTRE_SPELLS;
 	}
@@ -2306,7 +2347,7 @@ float Town::GetRadius()
 
 Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->Elements[type].CurrentDance.Get();
 	}
@@ -2315,7 +2356,7 @@ Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 
 bool32_t Town::AddPlaytimeVillager(Villager* villager)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->AddPlaytimeVillager(villager);
 	}
@@ -2324,7 +2365,7 @@ bool32_t Town::AddPlaytimeVillager(Villager* villager)
 
 PlaytimeElement* Town::GetPlaytime(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return &playtime->Elements[type];
 	}
@@ -2617,7 +2658,7 @@ void PlayerTownInteract::Process(Town* town)
 
 TotemStatue* Town::GetTotemStatue()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		return GetTownCentre()->totem_statue.Get();
 	}
@@ -2707,7 +2748,14 @@ float Town::GetRawDesire(TOWN_DESIRE_INFO desire_type)
 void Town::VillagerDead(Villager* villager, DEATH_REASON reason, GPlayer* player, float damage)
 {
 	stats.VillagerDead(villager, reason, player, damage);
+#ifdef VERSION_BW1WCI
+	if (GetPlayer() != NULL)
+	{
+		GetPlayer()->GetStats()->TotalDeaths++;
+	}
+#else
 	GetPlayer()->GetStats()->TotalDeaths++;
+#endif
 	player->GetStats()->VillagersKilled++;
 	if (graveyard.Get() != NULL)
 	{
@@ -2939,7 +2987,12 @@ void Town::SetStoragePit(StoragePit* storage_pit)
 	{
 		if (TemporaryResourceStorePots[type] != NULL && TemporaryResourceStorePots[type]->IsAvailable())
 		{
+#ifdef VERSION_BW1WCI
+			if (TemporaryResourceStorePots[type]->GetResource((RESOURCE_TYPE)type) > 0 &&
+			    !(GGame::g_game->GameFlags & GAME_FLAG_CLEARING_MAP))
+#else
 			if (TemporaryResourceStorePots[type]->GetResource((RESOURCE_TYPE)type) > 0)
+#endif
 			{
 				TemporaryResourceStorePots[type]->SetupReaction();
 			}
@@ -3047,6 +3100,9 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WriteIt(player_number);
 		file.WriteIt(worship_percentage);
 		file.WriteIt(WorshipCount);
+#ifdef VERSION_BW1WCI
+		file.WriteIt(InfluenceMultiplier);
+#endif
 		file.WriteIt(influence);
 		file.WriteIt(NumVillagersOnWayToWorshipSite);
 		file.WriteIt(AverageGameTurnsToTravelToWorshipSite);
@@ -3076,11 +3132,11 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WriteSafe(ArtifactList);
 		file.WriteIt(belief);
 		file.WriteSafe(VillagerList);
-		file.WritePtr(NearestTown);
+		file.WritePtr(NearestTown.Get());
 		file.WriteSafe(playthings);
 		file.WriteSafe(AnimalList);
 		file.WritePtr(worship_site.Get());
-		file.WritePtr(town_centre);
+		file.WritePtr(town_centre.Get());
 		file.WriteSafe(PlannedList);
 		file.WriteIt(PlayerInteract);
 		file.WriteSafe(VillagersOnWayToWorshipSite);
@@ -3117,6 +3173,9 @@ bool32_t Town::Load(GameOSFile& file)
 		file.ReadIt(player_number);
 		file.ReadIt(worship_percentage);
 		file.ReadIt(WorshipCount);
+#ifdef VERSION_BW1WCI
+		file.ReadIt(InfluenceMultiplier);
+#endif
 		file.ReadIt(influence);
 		file.ReadIt(NumVillagersOnWayToWorshipSite);
 		file.ReadIt(AverageGameTurnsToTravelToWorshipSite);
@@ -3375,7 +3434,8 @@ bool Town::IsSpaceForNewVillager()
 
 float Town::GetGameTurnResourceLastRemovedModifier(unsigned long player_number, RESOURCE_TYPE type)
 {
-	if (!(player_number < _PLAYER_NAME_COUNT && type >= 0 && type < RESOURCE_TYPE_LAST))
+	bool32_t valid = player_number < _PLAYER_NAME_COUNT && type >= 0 && type < RESOURCE_TYPE_LAST;
+	if (!valid)
 	{
 		return 0.0f;
 	}
@@ -3533,7 +3593,7 @@ float Town::GetPosWhereVillagersAre(const MapCoords& from, MapCoords& pos)
 	}
 	pos = GetCongregationPos();
 	locations.Insert(NEW(4511) TownLocation(pos, from));
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		pos = GetTownCentre()->Pos;
 		locations.Insert(NEW(4515) TownLocation(pos, from));
@@ -3543,11 +3603,12 @@ float Town::GetPosWhereVillagersAre(const MapCoords& from, MapCoords& pos)
 		pos = node->payload->Pos;
 		locations.Insert(NEW(4520) TownLocation(pos, from));
 	}
-	float score = 0.0f;
-	if (locations.GetHead() != NULL)
+	float                      score = 0.0f;
+	OrderedNode<TownLocation>* best = locations.GetHead();
+	if (best != NULL)
 	{
-		score = locations.GetHead()->GetData()->Score;
-		pos = locations.GetHead()->GetData()->Pos;
+		score = best->GetData()->Score;
+		pos = best->GetData()->Pos;
 	}
 	locations.DeleteAll();
 	return score;
@@ -3691,11 +3752,8 @@ uint32_t Town::GetDeathsFromWorshipping()
 
 int Town::GetDeaths(DEATH_REASON reason)
 {
-	if (reason < 0)
-	{
-		return 0;
-	}
-	if (reason >= DEATH_REASON_LAST)
+	bool32_t valid = reason >= 0 && reason < DEATH_REASON_LAST;
+	if (!valid)
 	{
 		return 0;
 	}
@@ -3724,7 +3782,9 @@ bool32_t Town::IsCompletelyDestroyed()
 {
 	for (Abode* abode = AbodeList.head; abode != NULL; abode = abode->next)
 	{
-		if (abode->GetLife() > 0.0f && !abode->IsField() && (abode->IsBuilt() || abode->GetPercentBuilt() > 0.1f))
+		bool32_t standing =
+			abode->GetLife() > 0.0f && !abode->IsField() && (abode->IsBuilt() || abode->GetPercentBuilt() > 0.1f);
+		if (standing)
 		{
 			return false;
 		}
@@ -3734,9 +3794,9 @@ bool32_t Town::IsCompletelyDestroyed()
 
 GameThing* Town::GetTownBeliefAttackDefendObject()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
-		return town_centre;
+		return town_centre.Get();
 	}
 	StoragePit* storagePit = GetStoragePit();
 	if (storagePit != NULL)
@@ -3894,7 +3954,14 @@ StoragePit* Town::GetStoragePitEvenIfPlanned()
 	return NULL;
 }
 
+#ifdef VERSION_BW1WCI
+void Town::ResolveLoad()
+{
+	SetDiseapearFlag();
+}
+#else
 void Town::ResolveLoad() {}
+#endif
 
 bool32_t Town::FindClearArea(MapCoords& result, MapCoords& pos, float spiral_radius, float spiral_increment,
                              float radius, int (Object::*callback)() const, Object* obj)
@@ -3981,7 +4048,11 @@ void Town::ShuffleVillagersAroundAbodes()
 	int count = 0;
 	FOREACH_LH_LIST_HEAD(Abode, abode, AbodeList)
 	{
+#ifdef VERSION_BW1W100
+		if (abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+#else
 		if (abode->IsFunctional() && abode->GetInfo()->MaxChildrenInAbode + abode->GetInfo()->MaxVillagersInAbode != 0)
+#endif
 		{
 			count++;
 		}
@@ -3994,8 +4065,12 @@ void Town::ShuffleVillagersAroundAbodes()
 	int           index = 0;
 	FOREACH_LH_LIST_HEAD(Abode, candidate, AbodeList)
 	{
+#ifdef VERSION_BW1W100
+		if (candidate->GetInfo()->MaxChildrenInAbode + candidate->GetInfo()->MaxVillagersInAbode != 0)
+#else
 		if (candidate->IsFunctional() &&
 		    candidate->GetInfo()->MaxChildrenInAbode + candidate->GetInfo()->MaxVillagersInAbode != 0)
+#endif
 		{
 			shuffle[index].abode = candidate;
 			shuffle[index].DesireToGainMale = candidate->CalculateDesireToGainMale();
@@ -4015,7 +4090,7 @@ void Town::ShuffleVillagersAroundAbodes()
 			ShuffleAbode* other = &shuffle[j];
 			float         male = other->DesireToGainMale + current->DesireToGainMale;
 			float         villager = current->DesireToGainVillager + other->DesireToGainVillager;
-			float         size = (float)fabs(male * male + villager * villager);
+			float         size = fabsf(male * male + villager * villager);
 			if (size < bestSize)
 			{
 				bestSize = size;
@@ -4069,10 +4144,10 @@ int ShuffleAbode::QSortCompare(const void* a, const void* b)
 {
 	const ShuffleAbode* first = (const ShuffleAbode*)a;
 	const ShuffleAbode* second = (const ShuffleAbode*)b;
-	float               firstSize = (float)fabs(first->DesireToGainMale * first->DesireToGainMale +
-	                                            first->DesireToGainVillager * first->DesireToGainVillager);
-	float               secondSize = (float)fabs(second->DesireToGainMale * second->DesireToGainMale +
-	                                             second->DesireToGainVillager * second->DesireToGainVillager);
+	float               firstSize = fabsf(first->DesireToGainMale * first->DesireToGainMale +
+	                                      first->DesireToGainVillager * first->DesireToGainVillager);
+	float               secondSize = fabsf(second->DesireToGainMale * second->DesireToGainMale +
+	                                       second->DesireToGainVillager * second->DesireToGainVillager);
 	if (firstSize > secondSize)
 	{
 		return -1;
@@ -4090,7 +4165,7 @@ float Town::GetDesireToGiveWorshippers()
 	{
 		return 0.0f;
 	}
-	if (town_centre == NULL || !town_centre->IsFunctional())
+	if (town_centre.Get() == NULL || !town_centre->IsFunctional())
 	{
 		return 0.0f;
 	}
@@ -4137,7 +4212,8 @@ bool Town::GetHighestTownEffectMagicAndPhysical(float& highest, float& magic, fl
 		{
 			EffectValues& values = PlayerInteract[i].effect_values;
 			best = effect;
-			magic = values.numbers.values[EFFECT_TYPE_BURN];
+			float burn = values.numbers.values[EFFECT_TYPE_BURN];
+			magic = burn;
 			physical = values.numbers.values[EFFECT_TYPE_CRUSH] + values.numbers.values[EFFECT_TYPE_HIT];
 			highest = effect;
 		}
@@ -4259,7 +4335,8 @@ Object* Town::GetResourceDropObject(RESOURCE_TYPE type)
 
 void Town::SaveTown(LHOSFile& file, const MapCoords& offset)
 {
-	MapCoords unused;
+	unsigned long dummy;
+	MapCoords     unused;
 	if (!SaveObject(file, offset))
 	{
 		return;
@@ -4305,7 +4382,6 @@ void Town::SaveTown(LHOSFile& file, const MapCoords& offset)
 	}
 	if (&offset != NULL)
 	{
-		unsigned long dummy;
 		for (int z = AreaMin.MapZ(); z <= AreaMax.MapZ(); z++)
 		{
 			for (int x = AreaMin.MapX(); x <= AreaMax.MapX(); x++)

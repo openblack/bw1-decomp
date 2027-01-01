@@ -431,9 +431,9 @@ void Bookmark::SetFocusToOwnedTown()
 						coords = next->GetStoragePit()->Pos;
 						SetBookMark(BOOKMARK_INDEX_TOWN, coords);
 					}
-					else if (next->town_centre != NULL)
+					else if (next->GetTownCentre() != NULL)
 					{
-						coords = next->town_centre->Pos;
+						coords = next->GetTownCentre()->Pos;
 						SetBookMark(BOOKMARK_INDEX_TOWN, coords);
 					}
 					else

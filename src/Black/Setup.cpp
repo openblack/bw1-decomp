@@ -650,7 +650,7 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 				if (centre != NULL)
 				{
 					LastObject = abode;
-					if (town->town_centre == NULL)
+					if (town->GetTownCentre() == NULL)
 					{
 						town->town_centre = (TownCentre*)abode;
 					}
@@ -685,9 +685,9 @@ LH_RETURN __cdecl GSetup::FeatureMapCommandProcess(long command, LHScriptPramX<c
 		if (town != NULL)
 		{
 			town->AddMagicTypesHeld(GSpellSeedInfo::GetInfo()[seed].MagicTypes[0]);
-			if (town->town_centre != NULL)
+			if (town->GetTownCentre() != NULL)
 			{
-				town->town_centre->AddSpell(
+				town->GetTownCentre()->AddSpell(
 					(SPELL_SEED_TYPE)(&GSpellSeedInfo::GetInfo()[seed] - GSpellSeedInfo::GetInfo()));
 			}
 		}

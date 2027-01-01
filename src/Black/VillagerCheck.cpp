@@ -64,7 +64,7 @@ bool32_t Villager::CheckMoveIntoTown(Town& target_town)
 	{
 		if (!target_town.IsSpaceForNewVillager())
 			return false;
-		abode = target_town.town_centre;
+		abode = target_town.GetTownCentre();
 		if (abode == NULL)
 		{
 			abode = target_town.AbodeList.head;

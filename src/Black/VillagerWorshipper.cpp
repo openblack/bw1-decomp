@@ -48,8 +48,8 @@ bool32_t Villager::CheckWorshipActivity(int num_needed)
 	bool32_t       result = false;
 	MagicTeleport* teleport = NULL;
 	Town*          town = GetTown();
-	if (GetWorshipSite() != NULL && town != NULL && town->town_centre != NULL &&
-	    town->town_centre->IsAvailable() == true && town->town_centre->IsBuilt() == true)
+	if (GetWorshipSite() != NULL && town != NULL && town->GetTownCentre() != NULL &&
+	    town->GetTownCentre()->IsAvailable() == true && town->GetTownCentre()->IsBuilt() == true)
 	{
 		WorshipSite* worshipSite = GetWorshipSite();
 		GPlayer*     townPlayer = town->GetPlayer();
@@ -164,8 +164,8 @@ bool32_t Villager::CheckVillagerGoBackToTownFromWorship()
 	Town* town = GetTown();
 	if (town != NULL)
 	{
-		if (GetWorshipSite() != NULL && town->town_centre != NULL && town->town_centre->IsAvailable() == true &&
-		    town->town_centre->IsBuilt() == true)
+		if (GetWorshipSite() != NULL && town->GetTownCentre() != NULL && town->GetTownCentre()->IsAvailable() == true &&
+		    town->GetTownCentre()->IsBuilt() == true)
 		{
 			WorshipSite* worshipSite = GetWorshipSite();
 			GPlayer*     townPlayer = town->GetPlayer();

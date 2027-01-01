@@ -154,7 +154,7 @@ public:
 	LHPTR<Graveyard>                 graveyard;
 	LHListHead<Workshop>             WorkshopList;
 	LHListHead<Abode>                AbodeList;
-	Town*                            next;
+	LHListNode<Town>                 next;
 	LHListHead<Meeting>              MeetingList;
 	LHListHead<Villager>             HomelessList;
 	LHListHead<Villager>             ExtraVillagerList;
@@ -165,21 +165,21 @@ public:
 	GBelief                          belief;
 	LHLinkedList<Villager*>          VillagerList;
 	LHLinkedList<TownCreatureInfo*>  CreatureInfoList;
-	GameThing*                       NearestTown;
+	LHPTR<Town>                      NearestTown;
 	LHLinkedList<Object*>            playthings;
 	LHLinkedList<Animal*>            AnimalList;
 	LHPTR<WorshipSite>               worship_site;
-	Playtime*                        playtime;
+	LHPTR<Playtime>                  playtime;
 	LHListHead<TownArtifact>         ArtifactList;
 	LHListHead<MissionaryControl>    MissionaryList;
-	TownCentre*                      town_centre;
+	LHPTR<TownCentre>                town_centre;
 	LHListHead<PlannedMultiMapFixed> PlannedList;
 	TownDesireFlags*                 town_desire_flags[TOWN_DESIRE_INFO_LAST];
 	PlayerTownInteract               PlayerInteract[_PLAYER_NAME_COUNT];
 	LHLinkedList<Villager*>          VillagersOnWayToWorshipSite;
 	bool32_t                         MagicTypesHeld[MAGIC_TYPE_LAST];
 	GameThing*                       FootballPitch;
-	uint32_t                         field_0xea8;
+	LHPTR<GameThing>                 field_0xea8;
 	GameThing*                       LastAttackingPlayer;
 	uint32_t                         LastAttackedTurn;
 	float                            OtherPlayersAggressorScale;
@@ -208,8 +208,13 @@ public:
 	virtual bool32_t IsScriptContainer() const { return true; }
 	// BW1W120 00739220 BW1M119 015627e0
 	virtual bool32_t IsTown(Creature* creature) { return true; }
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00755aa0 BW1MCI119 015946a0
+	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature) { return !Uninhabitable; }
+#else
 	// BW1W120 00739230 BW1M119 01562820
 	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature) { return true; }
+#endif
 	// BW1W120 00739240 BW1M119 01562880
 	virtual bool32_t IsActivityObjectWhichPlayfulnessAppliesTo(Creature* creature) { return true; }
 	// BW1W120 00739250 BW1M119 01000d70
@@ -309,7 +314,7 @@ public:
 	// BW1W120 inlined BW1M119 015594a0
 	Totem* GetTotem() { return totem.Get(); }
 	// BW1W120 inlined BW1M119 010b7e50
-	TownCentre* GetTownCentre() { return town_centre; }
+	TownCentre* GetTownCentre() { return town_centre.Get(); }
 	// BW1W120 007399a0 BW1M119 015600a0
 	void AddStructureToTown(MultiMapFixed* structure);
 	// BW1W120 00739a20 BW1M119 01560040

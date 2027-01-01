@@ -368,7 +368,7 @@ float RandomBuildingPlacement::GetCitadelDistanceRatio(Town* town)
 void RandomBuildingPlacement::CreateTownResources(Town* town, bool owned)
 {
 	float       distanceRatio = GetCitadelDistanceRatio(town);
-	TownCentre* townCentre = town->town_centre;
+	TownCentre* townCentre = town->GetTownCentre();
 	CreateFields(town, 3);
 	if (distanceRatio < 0.2f || owned)
 	{
@@ -479,7 +479,7 @@ void RandomBuildingPlacement::CreateRocks(Town* town, int count)
 
 void RandomBuildingPlacement::AddTribeSpells(Town* town, WorshipSite* site)
 {
-	TownCentre* townCentre = town->town_centre;
+	TownCentre* townCentre = town->GetTownCentre();
 	int         spell = GAME_RAND(509, RANDOM_BUILDING_PLACEMENT_TRIBE_SPELLS);
 	int         numAdded = 0;
 	if (!setupgamedata::Current.any_spell_in_list(TribeSpells[town->GetTribe()->GetTribeType()],
@@ -517,7 +517,7 @@ void RandomBuildingPlacement::AddTribeSpells(Town* town, WorshipSite* site)
 
 void RandomBuildingPlacement::AddAllowedSpells(Town* town, int count)
 {
-	TownCentre* townCentre = town->town_centre;
+	TownCentre* townCentre = town->GetTownCentre();
 	int         numAdded = 0;
 	for (int i = 0; numAdded != count && i != SPELL_SEED_TYPE_LAST + 1; i++)
 	{
