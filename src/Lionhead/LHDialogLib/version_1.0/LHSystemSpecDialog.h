@@ -3,6 +3,8 @@
 
 #include "resource.h"
 
+#define SYSTEM_SPEC_MAX_FIELD_CHARS 64
+
 class CLHSystemSpecDialog : public CDialog
 {
 public:
@@ -13,21 +15,26 @@ public:
 	{
 		IDD = IDD_SYSTEM_SPEC_DIALOG
 	};
-	CString       Memory;
-	CString       OS;
-	CString       Processor;
-	CString       Sound;
-	CString       Video;
-	unsigned long ScreenHeight;
-	BOOL          EnableNetwork;
-	CString       TestReference;
-	CString       Name;
-	unsigned long ScreenWidth;
-	BOOL          Fullscreen;
-	unsigned long ScreenDepth;
-	unsigned long VideoDevice;
-	BOOL          UseSoundHardware;
-	int           Result;
+	enum SYSTEM_SPEC_MODE
+	{
+		SYSTEM_SPEC_MODE_SELF_TEST = 0,
+		SYSTEM_SPEC_MODE_INTERACTIVE = 1
+	};
+	CString          Memory;
+	CString          OS;
+	CString          Processor;
+	CString          Sound;
+	CString          Video;
+	unsigned long    ScreenHeight;
+	BOOL             EnableNetwork;
+	CString          TestReference;
+	CString          Name;
+	unsigned long    ScreenWidth;
+	BOOL             Fullscreen;
+	unsigned long    ScreenDepth;
+	unsigned long    VideoDevice;
+	BOOL             UseSoundHardware;
+	SYSTEM_SPEC_MODE Result;
 
 protected:
 	// BW1W120 10004960

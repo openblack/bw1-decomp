@@ -36,15 +36,15 @@ void CLHSystemSpecDialog::DoDataExchange(CDataExchange* exchange)
 	CDialog::DoDataExchange(exchange);
 	//{{AFX_DATA_MAP(CLHSystemSpecDialog)
 	DDX_Text(exchange, IDC_MEMORY, Memory);
-	DDV_MaxChars(exchange, Memory, 64);
+	DDV_MaxChars(exchange, Memory, SYSTEM_SPEC_MAX_FIELD_CHARS);
 	DDX_Text(exchange, IDC_OS, OS);
-	DDV_MaxChars(exchange, OS, 64);
+	DDV_MaxChars(exchange, OS, SYSTEM_SPEC_MAX_FIELD_CHARS);
 	DDX_Text(exchange, IDC_PROCESSOR, Processor);
-	DDV_MaxChars(exchange, Processor, 64);
+	DDV_MaxChars(exchange, Processor, SYSTEM_SPEC_MAX_FIELD_CHARS);
 	DDX_Text(exchange, IDC_SOUND, Sound);
-	DDV_MaxChars(exchange, Sound, 64);
+	DDV_MaxChars(exchange, Sound, SYSTEM_SPEC_MAX_FIELD_CHARS);
 	DDX_Text(exchange, IDC_VIDEO, Video);
-	DDV_MaxChars(exchange, Video, 64);
+	DDV_MaxChars(exchange, Video, SYSTEM_SPEC_MAX_FIELD_CHARS);
 	DDX_Text(exchange, IDC_SCREEN_HEIGHT, ScreenHeight);
 	DDX_Check(exchange, IDC_ENABLE_NETWORK, EnableNetwork);
 	DDX_Text(exchange, IDC_TEST_REFERENCE, TestReference);
@@ -102,7 +102,7 @@ void CLHSystemSpecDialog::OnInteractiveMode()
 	}
 	else
 	{
-		Result = 1;
+		Result = SYSTEM_SPEC_MODE_INTERACTIVE;
 		CDialog::OnOK();
 	}
 }
@@ -116,7 +116,7 @@ void CLHSystemSpecDialog::OnSelfTest()
 	}
 	else
 	{
-		Result = 0;
+		Result = SYSTEM_SPEC_MODE_SELF_TEST;
 		CDialog::OnOK();
 	}
 }
