@@ -4,7 +4,7 @@
 #include "Town.h"
 
 #include <limits.h> /* For INT_MAX */
-#include <math.h>   /* For fabs */
+#include <math.h>   /* For fabs, fabsf */
 #include <stddef.h> /* For NULL */
 #include <stdio.h>  /* For sprintf */
 #include <stdlib.h> /* For qsort */
@@ -404,29 +404,30 @@ int Town::PopulateTown(unsigned long count)
 	{
 		count = stats.VillagerSpaceLeftInAbodes;
 	}
-	TRIBE_TYPE    tribe = tribe_type;
 	uint32_t      totalWeight = 0;
-	int           numWeights = 0;
 	TownJobWeight weights[VILLAGER_JOB_LAST];
-	for (int job = 0; job < VILLAGER_JOB_LAST; job++)
+	int           job;
+	int           numWeights;
+	for (job = 0, numWeights = 0; job < VILLAGER_JOB_LAST; job++)
 	{
-		for (GVillagerInfo* info = GVillagerInfo::InfoList; info < &GVillagerInfo::InfoList[VILLAGER_INFO_LAST]; info++)
+		GVillagerInfo* info = GVillagerInfo::GetInfo();
+		for (uint32_t i = 0; i < VILLAGER_INFO_LAST; i++, info++)
 		{
-			if (info->TribeType == tribe)
+			if (GVillagerInfo::GetInfo()[i].TribeType == tribe_type)
 			{
-				VILLAGER_JOB jobType = GJobInfo::InfoList[info->PrimaryJob].VillagerJobs[0];
+				VILLAGER_JOB jobType = GJobInfo::GetInfo()[GVillagerInfo::GetInfo()[i].PrimaryJob].VillagerJobs[0];
 				if (jobType == VILLAGER_JOB_HOUSEWIFE)
 				{
 					femaleInfo = info;
 				}
 				if (GetInfo()->JobWeights[job] != 0 && job == jobType)
 				{
-					if (GJobInfo::InfoList[info->PrimaryJob].VillagerJobs[0] == VILLAGER_JOB_LEADER)
+					if (GJobInfo::GetInfo()[info->PrimaryJob].VillagerJobs[0] == VILLAGER_JOB_LEADER)
 					{
 						maleInfo = info;
 					}
-					totalWeight += GetInfo()->JobWeights[job];
 					weights[numWeights].Job = job;
+					totalWeight += GetInfo()->JobWeights[job];
 					weights[numWeights].CumulativeWeight = totalWeight;
 					weights[numWeights].Info = info;
 					numWeights++;
@@ -436,10 +437,11 @@ int Town::PopulateTown(unsigned long count)
 		}
 	}
 	qsort(weights, numWeights, sizeof(TownJobWeight), TownJobWeight::QSortCompare);
+	int most;
 	if (femaleInfo != NULL)
 	{
 		uint32_t females = GetInfo()->FemalePercentage * count / 100;
-		int      most = 0;
+		most = 0;
 		bool32_t full;
 		do
 		{
@@ -474,7 +476,7 @@ int Town::PopulateTown(unsigned long count)
 	}
 males:
 	GVillagerInfo* info = maleInfo;
-	for (;;)
+	while (true)
 	{
 		if (info == NULL)
 		{
@@ -489,9 +491,8 @@ males:
 			}
 			info = weights[i].Info;
 		}
-		int      most = 0;
-		bool32_t full;
-		do
+		bool32_t full = false;
+		for (most = 0; !full; most++)
 		{
 			full = true;
 			int tried = 0;
@@ -500,22 +501,24 @@ males:
 				if (abode->AdultCount < ((const GAbodeInfo*)abode->info)->MaxVillagersInAbode && abode->IsFunctional())
 				{
 					tried++;
-					if (abode->NumVillagersOfSex(SEX_MALE) > most)
+					if (abode->NumVillagersOfSex(SEX_MALE) <= most)
+					{
+						pos = abode->GetDoorPos();
+						pos.SetAltitude(0);
+						Villager* villager = Villager::Create(pos, info, info->TeenAge, false);
+						if (villager != NULL)
+						{
+							abode->AddVillagerToAbode(villager);
+							if (++created >= (int)count)
+							{
+								return created;
+							}
+							goto next;
+						}
+					}
+					else
 					{
 						full = false;
-						continue;
-					}
-					pos = abode->GetDoorPos();
-					pos.SetAltitude(0);
-					Villager* villager = Villager::Create(pos, info, info->TeenAge, false);
-					if (villager != NULL)
-					{
-						abode->AddVillagerToAbode(villager);
-						if (++created >= (int)count)
-						{
-							return created;
-						}
-						goto next;
 					}
 				}
 			}
@@ -523,8 +526,7 @@ males:
 			{
 				return created;
 			}
-			most++;
-		} while (!full);
+		}
 	next:
 		info = NULL;
 	}
@@ -1854,7 +1856,7 @@ void Town::UpdateAggressor(const EffectValues& values, float aggressor_value)
 		aggressor_value *= OtherPlayersAggressorScale;
 		OtherPlayersAggressorScale *= 0.9f;
 	}
-	GGuidance::TownAttackSFX(*GGame::g_game->MyInterface()->status, *this, (EffectValues&)values);
+	GGuidance::TownAttackSFX(*GGame::g_game->MyInterface()->GetStatus(), *this, (EffectValues&)values);
 	LastAttackingPlayer = player;
 	LastAttackedTurn = GGame::g_game->data.GameTurn;
 	interact->UpdateDamageDone((EffectValues&)values, aggressor_value);
@@ -3432,7 +3434,8 @@ bool Town::IsSpaceForNewVillager()
 
 float Town::GetGameTurnResourceLastRemovedModifier(unsigned long player_number, RESOURCE_TYPE type)
 {
-	if (!(player_number < _PLAYER_NAME_COUNT && type >= 0 && type < RESOURCE_TYPE_LAST))
+	bool32_t valid = player_number < _PLAYER_NAME_COUNT && type >= 0 && type < RESOURCE_TYPE_LAST;
+	if (!valid)
 	{
 		return 0.0f;
 	}
@@ -3600,11 +3603,12 @@ float Town::GetPosWhereVillagersAre(const MapCoords& from, MapCoords& pos)
 		pos = node->payload->Pos;
 		locations.Insert(NEW(4520) TownLocation(pos, from));
 	}
-	float score = 0.0f;
-	if (locations.GetHead() != NULL)
+	float                      score = 0.0f;
+	OrderedNode<TownLocation>* best = locations.GetHead();
+	if (best != NULL)
 	{
-		score = locations.GetHead()->GetData()->Score;
-		pos = locations.GetHead()->GetData()->Pos;
+		score = best->GetData()->Score;
+		pos = best->GetData()->Pos;
 	}
 	locations.DeleteAll();
 	return score;
@@ -3748,11 +3752,8 @@ uint32_t Town::GetDeathsFromWorshipping()
 
 int Town::GetDeaths(DEATH_REASON reason)
 {
-	if (reason < 0)
-	{
-		return 0;
-	}
-	if (reason >= DEATH_REASON_LAST)
+	bool32_t valid = reason >= 0 && reason < DEATH_REASON_LAST;
+	if (!valid)
 	{
 		return 0;
 	}
@@ -3781,7 +3782,9 @@ bool32_t Town::IsCompletelyDestroyed()
 {
 	for (Abode* abode = AbodeList.head; abode != NULL; abode = abode->next)
 	{
-		if (abode->GetLife() > 0.0f && !abode->IsField() && (abode->IsBuilt() || abode->GetPercentBuilt() > 0.1f))
+		bool32_t standing =
+			abode->GetLife() > 0.0f && !abode->IsField() && (abode->IsBuilt() || abode->GetPercentBuilt() > 0.1f);
+		if (standing)
 		{
 			return false;
 		}
@@ -4087,7 +4090,7 @@ void Town::ShuffleVillagersAroundAbodes()
 			ShuffleAbode* other = &shuffle[j];
 			float         male = other->DesireToGainMale + current->DesireToGainMale;
 			float         villager = current->DesireToGainVillager + other->DesireToGainVillager;
-			float         size = (float)fabs(male * male + villager * villager);
+			float         size = fabsf(male * male + villager * villager);
 			if (size < bestSize)
 			{
 				bestSize = size;
@@ -4141,10 +4144,10 @@ int ShuffleAbode::QSortCompare(const void* a, const void* b)
 {
 	const ShuffleAbode* first = (const ShuffleAbode*)a;
 	const ShuffleAbode* second = (const ShuffleAbode*)b;
-	float               firstSize = (float)fabs(first->DesireToGainMale * first->DesireToGainMale +
-	                                            first->DesireToGainVillager * first->DesireToGainVillager);
-	float               secondSize = (float)fabs(second->DesireToGainMale * second->DesireToGainMale +
-	                                             second->DesireToGainVillager * second->DesireToGainVillager);
+	float               firstSize = fabsf(first->DesireToGainMale * first->DesireToGainMale +
+	                                      first->DesireToGainVillager * first->DesireToGainVillager);
+	float               secondSize = fabsf(second->DesireToGainMale * second->DesireToGainMale +
+	                                       second->DesireToGainVillager * second->DesireToGainVillager);
 	if (firstSize > secondSize)
 	{
 		return -1;
@@ -4209,7 +4212,8 @@ bool Town::GetHighestTownEffectMagicAndPhysical(float& highest, float& magic, fl
 		{
 			EffectValues& values = PlayerInteract[i].effect_values;
 			best = effect;
-			magic = values.numbers.values[EFFECT_TYPE_BURN];
+			float burn = values.numbers.values[EFFECT_TYPE_BURN];
+			magic = burn;
 			physical = values.numbers.values[EFFECT_TYPE_CRUSH] + values.numbers.values[EFFECT_TYPE_HIT];
 			highest = effect;
 		}
@@ -4331,7 +4335,8 @@ Object* Town::GetResourceDropObject(RESOURCE_TYPE type)
 
 void Town::SaveTown(LHOSFile& file, const MapCoords& offset)
 {
-	MapCoords unused;
+	unsigned long dummy;
+	MapCoords     unused;
 	if (!SaveObject(file, offset))
 	{
 		return;
@@ -4377,7 +4382,6 @@ void Town::SaveTown(LHOSFile& file, const MapCoords& offset)
 	}
 	if (&offset != NULL)
 	{
-		unsigned long dummy;
 		for (int z = AreaMin.MapZ(); z <= AreaMax.MapZ(); z++)
 		{
 			for (int x = AreaMin.MapX(); x <= AreaMax.MapX(); x++)
