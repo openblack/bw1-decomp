@@ -170,4 +170,18 @@ public:
 static_assert(offsetof(PSysManager, Magnitude) == 0xa0, "Data member is at wrong offset");
 static_assert(offsetof(PSysManager, Targets) == 0xb8, "Data member is at wrong offset");
 
+// Inliner IL size: 62
+// BW1W120 00685570 BW1M119 inlined
+inline float __fastcall DotProduct(const LHPoint& a, const LHPoint& b)
+{
+	return a.Z() * b.Z() + a.Y() * b.Y() + a.X() * b.X();
+}
+
+// Inliner IL size: 45
+// BW1W120 inlined BW1M119 inlined
+inline float GetAngleBetween(const LHPoint& a, const LHPoint& b)
+{
+	return acosf(DotProduct(a, b) / (a.GetNorme() * b.GetNorme()));
+}
+
 #endif /* BW1_DECOMP_P_SYS_MANAGER_INCLUDED_H */
