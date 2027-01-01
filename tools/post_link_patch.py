@@ -717,6 +717,24 @@ def substitute_code(pe, base, rows):
         write_bytes(pe, offset, shipped)
 
 
+# LHDLL's asserts call its static LHLogDebugBreak, a lone `jmp [DebugBreak]`. 1.10 and Creature Isle
+# make every one of these calls to it; in 1.20 and 1.30 some go to the import thunk of DebugBreak
+# instead, which holds the same six bytes. No compiler or linker mixes the two in one object, so they
+# are put down to the decryptor rebuilding calls SafeDisc had redirected. Callers, static copy, thunk.
+BW1W120_DEBUG_BREAK_CALLS = (
+    (0x007AD4A3, 0x007AD7CD, 0x007ADAC7, 0x007ADD4D, 0x007AE2A2, 0x007AE692, 0x007AE7D4),
+    0x007AD360, 0x007AECB2,
+)
+BW1W130_DEBUG_BREAK_CALLS = (
+    (0x007B2189, 0x007B28D9, 0x007B29D1, 0x007B2AC7, 0x007B37D4, 0x007B3B90),
+    0x007B2360, 0x007B3CB8,
+)
+
+
+def redirect_calls(pe, callers, linked, shipped):
+    substitute_code(pe, 0, [(at, call_rel32(linked)(pe, at), call_rel32(shipped)(pe, at)) for at in callers])
+
+
 def restore_calls(pe, rows):
     code = []
     for address, call in rows:
@@ -901,6 +919,7 @@ def apply_BW1W110_patch(pe, cfg, out_dir, modules):
 def apply_BW1W120_patch(pe, cfg, out_dir, modules):
     substitute_code(pe, BW1W120_CPU_DISP_TEXT, CPU_DISP_CODEGEN)
     restore_calls(pe, BW1W120_SAFEDISC_CALLS)
+    redirect_calls(pe, *BW1W120_DEBUG_BREAK_CALLS)
     substitute_exestr(pe, *CPU_DISP_EXESTR_SUBSTITUTION)
 
     # Bump the exestr comments past SafeDisc's section headers, then re-apply the
@@ -936,6 +955,7 @@ def apply_BW1W120_patch(pe, cfg, out_dir, modules):
 def apply_BW1W130_patch(pe, cfg, out_dir, modules):
     substitute_code(pe, BW1W130_CPU_DISP_TEXT, CPU_DISP_CODEGEN)
     restore_calls(pe, BW1W130_SAFEDISC_CALLS)
+    redirect_calls(pe, *BW1W130_DEBUG_BREAK_CALLS)
     substitute_exestr(pe, *CPU_DISP_EXESTR_SUBSTITUTION)
 
     ste = section_table_end(pe)

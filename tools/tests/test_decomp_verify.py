@@ -91,6 +91,13 @@ class CommandTests(Fixture):
         with self.assertRaisesRegex(ValueError, 'PCH-producing'):
             verify.compile_edges([use, create], self.root, True)
 
+    def test_unit_making_its_own_precompiled_header_is_replayed(self):
+        record = {'file': 'a.cpp', 'directory': str(self.root), 'output': 'a.o',
+                  'command': 'cl /Yclast.h /Fpa.pch /c a.cpp /Foa.o'}
+        (a,) = verify.compile_edges([record], self.root, True)
+        self.assertIsNone(a.pch)
+        self.assertEqual(a.shared_outputs, (verify.canonical('a.pch', self.root),))
+
     def test_precompiled_header_older_than_a_file_it_reads_is_stale(self):
         a = self.edge('a', flags='/FIpch.h /Yupch.h /Fpbuild/pch.pch')
         pch = self.write('build/pch.pch')

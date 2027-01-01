@@ -195,6 +195,14 @@ takes a `pch` argument that selects its library's PCH:
   unit of LHMultiplayerR.dll. `LHNetUtils`, `LHSession` and `LHLobby` hold several uninitialised statics,
   in reverse order of first mention.
 
+`LHDLL`, the only source of its project, makes a PCH of its own (`/Yc` of its last include ahead of
+`LHLogLibraryName`, in `cflags_lhdll`), as `/YX` does for a file no other compile shares one with. Its
+uninitialised statics are in hash order, yet `LHLogDebugBreak` comes after `Destroy` and `White`'s
+initializer after `LookIn`, by the offset rule. That bounds the inline code ahead of each of the two: a full
+`<windows.h>` ahead of `LHLogMacros.h` is too much, and LHLib's headers give the code ahead of `White`.
+Which of them the original included is not known: `LHTimer.h` first and then `LHMouse.h` with `LHSurface.h`
+or `LHText.h` give the order, among others.
+
 Every unit using a PCH is compiled with `/FI<header> /Yu<header>`: the header is forced in,
 so the unit's source does not include it. The PCH is built once per version at the source's
 path, for example `build/<version>/src/Black/BlackPCH.pch`.

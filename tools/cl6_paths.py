@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the MSVC 6 compilers (the 6.4 and 6.5 builds) and MSVC 7.0 keep the original build's path names.
+"""Make the MSVC 6 compilers (the 6.3, 6.4 and 6.5 builds) and MSVC 7.0 keep the original build's path names.
 
 The game was compiled from C:\\dev\\MP\\Black\\ and similar directories, and the compiler kept those
 paths: `__FILE__` expands to them, and the memory their strings take in the front end decides some
@@ -44,8 +44,10 @@ SECTION = b".cl6"
 MAP_VARIABLE = "CL6_MAP"
 CODE_FILE = Path(__file__).with_name("cl6_paths_code.json")
 
-# c1xx.dll identifies the compiler; cl.exe and mspdb60.dll are the same files in 6.4 and 6.5.
+# c1xx.dll identifies the compiler; cl.exe and mspdb60.dll are the same files in 6.4 and 6.5, and 6.3's
+# (from the RTM build) hold the same call sites.
 C1XX_SHA256 = {
+    "28c355499c2f8090910624734faff31fe719a69a8aac7dd44b2ce64addf96ee2": "6.3",
     "71718c2ba17a0e8c030ce4e29c7904661b513e3937dd701de79fc2af50a28a52": "6.4",
     "f014b3bee650224adf6cb44e51f0eeac5abbf5da666fa299d5250b2f3d1937c6": "6.5",
     "30c3affd786752b4a037c4b4f035b7962d1fb5a335366e093bc73d0eb02e5558": "7.0",
@@ -75,6 +77,14 @@ COMPILERS = {
             + [(a, "call_helper") for a in (0x10425748, 0x1044587C, 0x10454667, 0x1045FA0A, 0x10474A8C, 0x10489D3B, 0x104907C6, 0x1049B9AF)],
         },
     },
+    "6.3": {
+        "helper": 0x1042FB07,
+        "sites": {
+            **COMMON_SITES,
+            "c1xx.dll": [(0x104A311E, "call_fp"), (0x104A34DA, "mov_edi_fp"), (0x10450DF7, "call_gc")]
+            + [(a, "call_helper") for a in (0x1042FDA7, 0x1044F275, 0x1044409A, 0x1045EE7A, 0x10473DD2, 0x1048898F, 0x1048F416, 0x1049A6DF)],
+        },
+    },
     # The units MSVC 7.0 builds (LHLogR.dll in 1.20 and 1.30) are passed their file names alone, as
     # the original build passed them, and their include directories as original paths.
     # Its _fullpath canonicalises each include it finds: every call returns an original path.
@@ -91,8 +101,8 @@ COMPILERS = {
         },
     },
 }
-# Not patched: the helper's own _fullpath (c1xx 6.5 0x10429139, 6.4 0x104252F8) and the helper call
-# that names the PDB (6.5 0x10444EC1, 6.4 0x1044581A): the compiler opens those paths.
+# Not patched: the helper's own _fullpath (c1xx 6.5 0x10429139, 6.4 0x104252F8, 6.3 0x1042FC38) and the
+# helper call that names the PDB (6.5 0x10444EC1, 6.4 0x1044581A, 6.3 0x1044F213): the compiler opens those paths.
 
 # File-access imports to wrap: (name, argument count, stdcall, mask of the arguments that are paths).
 OPENERS = [
@@ -700,7 +710,7 @@ def main() -> None:
     a = sub.add_parser("apply", help="patch a compiler directory in place")
     a.add_argument("compiler_dir", type=Path)
     g = sub.add_parser("generate", help=f"assemble {CODE_FILE.name} from unpatched compilers")
-    g.add_argument("--compilers", type=Path, default=Path("build/compilers/MSVC"), help="directory holding 6.4/, 6.5/ and 7.0/ unpatched")
+    g.add_argument("--compilers", type=Path, default=Path("build/compilers/MSVC"), help="directory holding 6.3/, 6.4/, 6.5/ and 7.0/ unpatched")
     g.add_argument("--clang", type=Path, default=Path("build/tools/llvm/bin/clang"))
     g.add_argument("versions", nargs="*", help="compilers to assemble (default: all)")
     args = parser.parse_args()

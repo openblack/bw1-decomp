@@ -121,8 +121,9 @@ def redirected(verify, edge, outdir, pchs):
             word = "/Fd" + str(pdb)
         elif word.startswith(("/Fd", "-Fd")):
             word = "/Fd" + str(obj) + ".pdb"
-        elif word.startswith(("/Fp", "-Fp")) and pch:
-            word = "/Fp" + str(pch)
+        elif word.startswith(("/Fp", "-Fp")):
+            # Without a /Yu, the unit makes a precompiled header of its own.
+            word = "/Fp" + str(pch or obj.with_suffix(".pch"))
         result.append(word)
     argvs = [cl6_paths.launcher(env, result)]
     if label:

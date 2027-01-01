@@ -324,7 +324,7 @@ class ProjectConfig:
         # the most specific first. C++ units compiled by cl6_compilers get their source and include
         # directories as original paths, and the compiler opens them in the checkout.
         self.cl6_map: List[Tuple[Path, str]] = []
-        self.cl6_compilers: Tuple[str, ...] = ("MSVC/6.4", "MSVC/6.5", "MSVC/7.0")
+        self.cl6_compilers: Tuple[str, ...] = ("MSVC/6.3", "MSVC/6.4", "MSVC/6.5", "MSVC/7.0")
 
     def validate(self) -> None:
         required_attrs = [
@@ -2646,6 +2646,7 @@ def generate_objdiff_config(
         "Wii/1.5": "mwcc_43_188",
         "Wii/1.6": "mwcc_43_202",
         "Wii/1.7": "mwcc_43_213",
+        "MSVC/6.3": "msvc6.3",
         "MSVC/6.4": "msvc6.4",
         "MSVC/6.5": "msvc6.5",
         "MSVC/7.0": "msvc7.0",

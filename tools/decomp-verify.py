@@ -150,7 +150,7 @@ class Edge:
 def compile_edges(records, root, windows=None):
     if os.environ.get('CL') or os.environ.get('_CL_'):
         raise RuntimeError('Clear CL/_CL_ overrides before verifying original compiler flags.')
-    edges, outputs = [], {}
+    edges, outputs, made = [], {}, set()
     for record in records:
         directory = absolute_path(record['directory'], root)
         source = canonical(record['file'], directory)
@@ -197,8 +197,9 @@ def compile_edges(records, root, windows=None):
             pch = absolute_path(pchs[-1], directory) if pchs else None
         else:
             shared += pchs
+        # A unit may make a precompiled header of its own (LHDLL); one that others read needs an order.
         if any(w.startswith(('/Yc', '-Yc')) for w in words):
-            raise ValueError('PCH-producing edges require Ninja scheduling; exact parallel replay is unsupported.')
+            made.update(canonical(p, directory) for p in pchs or ['vc60.pch'])
         # Ninja node names remain case-sensitive even on Windows. Never derive
         # them from a normcase filesystem key (nor rewrite their slash spelling).
         edge = Edge(source, output, directory, record['command'], record['output'],
@@ -210,6 +211,8 @@ def compile_edges(records, root, windows=None):
             continue
         outputs[output] = edge
         edges.append(edge)
+    if any(e.pch and canonical(e.pch, root) in made for e in edges):
+        raise ValueError('PCH-producing edges require Ninja scheduling; exact parallel replay is unsupported.')
     if not edges:
         raise RuntimeError('No CL edges in Ninja compdb; configure a Windows game version first.')
     return edges

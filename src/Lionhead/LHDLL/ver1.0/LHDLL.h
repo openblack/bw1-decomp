@@ -33,8 +33,6 @@ public:
 
 	// BW1W120 00c2ab28 BW1M119 011d1834 (LHCombined Release)
 	static LHNetMessageFormatDescriptor _message[];
-	// BW1W120 00e83a48 BW1M119 0135644c (LHCombined Release)
-	static LHLinkedList<LHDLL*> _first_library;
 
 	// BW1W120 007ad1a0 BW1M119 010dac10 (LHCombined Release)
 	static LHDLL* Create(const char* library_path);
@@ -72,6 +70,10 @@ public:
 	virtual bool GetAPI();
 	// BW1W120 007ad4b0 BW1M119 010da4b0 (LHCombined Release)
 	virtual bool ResetAPI();
+
+private:
+	// BW1W120 00e83a48 BW1M119 0135644c (LHCombined Release)
+	static LHLinkedList<LHDLL*> _first_library;
 };
 
 #endif /* BW1_DECOMP_LHDLL_INCLUDED_H */
