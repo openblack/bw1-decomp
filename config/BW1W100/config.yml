@@ -6054,6 +6054,27 @@ add_relocations:
   - source: 0x00B5271A
     type: x86_abs32
     target: 'label63'
+  - source: 0x0080E718
+    type: x86_abs32
+    target: '?Serialise@Base@@UAEXAAVArchive@@@Z'
+  - source: 0x0080E728
+    type: x86_abs32
+    target: '?Get3DSoundPos@Base@@UAEHPAULHPoint@@@Z'
+  - source: 0x0080E72C
+    type: x86_abs32
+    target: '?CleanUpForSerialisation@Base@@UAEXXZ'
+  - source: 0x0080E730
+    type: x86_abs32
+    target: '?Dump@Base@@UAEXXZ'
+  - source: 0x00816EC0
+    type: x86_abs32
+    target: '?InitSubDialogs@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EC8
+    type: x86_abs32
+    target: '?CloseNotification@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816ED0
+    type: x86_abs32
+    target: '?WantsMouseControl@DialogBoxBase@@UAE_NXZ'
 
 
 dead_strip: true
