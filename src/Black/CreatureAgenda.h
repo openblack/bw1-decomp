@@ -26,6 +26,10 @@ class GameThingWithPos;
 class Object;
 class Town;
 
+#ifdef VERSION_BW1WCI
+#define CREATURE_DICE_GAME_MAX_ROUNDS 4
+#endif
+
 class CreatureAgenda : public Base
 {
 public:
@@ -98,7 +102,7 @@ public:
 	// BW1W120 0049b660 BW1M119 01231ca0
 	int ConstructSubActionsForStomp(unsigned long param_1);
 	// BW1W120 0049b770 BW1M119 01231960
-	int ConstructSubActionsForDeath(unsigned long param_1);
+	bool32_t ConstructSubActionsForDeath(unsigned long action_argument);
 	// BW1W120 0049ba10 BW1M119 012318a0
 	int ConstructSubActionsForLookAtHand(unsigned long param_1);
 	// BW1W120 0049ba70 BW1M119 012315d0
@@ -611,6 +615,22 @@ public:
 	int ConstructSubActionsForThrowDie(unsigned long param_1);
 	// BW1W120 004c31e0 BW1M119 01203960
 	int ConstructSubActionsForWaterTreeForTown(unsigned long param_1);
+#ifdef VERSION_BW1WCI
+	// BW1WCI 004d1330 BW1MCI119 0121f560
+	bool32_t ConstructSubActionsForCreatePlannedAbode(unsigned long action_argument);
+	// BW1WCI 004d1520 BW1MCI119 0121f2e0
+	bool32_t ConstructSubActionsForCreatePlannedCivicBuilding(unsigned long action_argument);
+	// BW1WCI 004d1720 BW1MCI119 0121eee0
+	bool32_t ConstructSubActionsForPlaySinglePlayerDiceGame(unsigned long action_argument);
+	// BW1WCI 004d1aa0 BW1MCI119 0121e7c0
+	bool32_t ConstructSubActionsForPlayTwoPlayerDiceGame(unsigned long action_argument);
+	// BW1WCI 004d2140 BW1MCI119 0121e560
+	bool32_t ConstructSubActionsForKickAtPos(unsigned long action_argument);
+	// BW1WCI 004d2340 BW1MCI119 0121e470
+	bool32_t ConstructSubActionsForBowl(unsigned long action_argument);
+	// BW1WCI 004d23d0 BW1MCI119 0121e1c0
+	bool32_t ConstructSubActionsForTellCreatureToGoAway(unsigned long action_argument);
+#endif
 
 	// BW1W120 009d1678
 	static CreatureActionTableEntry ActionTable[NUM_CREATURE_ACTIONS];
