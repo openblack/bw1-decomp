@@ -292,6 +292,7 @@ uint8_t GGame::RealPlayerMap[GAME_MAX_REAL_PLAYERS] = {
 };
 
 // clang-format off
+// BW1W120 00bea9b4 BW1M119 0170a094
 static PACKET_DATA_TYPE SetPacketDataTypes[SETPACKET_FUNCTION_NUMBER_LAST][PACKET_DATA_TYPE_LAST] = {
 	{PACKET_DATA_TYPE_CELL_X, PACKET_DATA_TYPE_CELL_Z, PACKET_DATA_TYPE_FIRST_VALUE, PACKET_DATA_TYPE_SECOND_VALUE},                                                                    // 0x0
 	{PACKET_DATA_TYPE_FIRST_SHORT, PACKET_DATA_TYPE_SECOND_SHORT, PACKET_DATA_TYPE_THIRD_SHORT, PACKET_DATA_TYPE_FOURTH_SHORT},                                                         // 0x1
@@ -341,15 +342,17 @@ int                     GGame::LoadingFrameEnabled = 0;
 bool                    VideoUnskippable = false;
 int                     GGame::VideoFramesReady = 0;
 int                     GGame::VideoFinished = 0;
-static bool32_t         VideoMusicStarted = false;
-LH_AudioBank*           GGame::IntroSoundBank = NULL;
-static UINT             VideoTimer = 0;
-int                     GGame::VideoPreviousPause = 0;
-bool32_t                GGame::VideoPreviousWideScreen = false;
-float                   GGame::VideoLetterboxScale = 1.0f;
-uint32_t                GGame::TutorialState = 0;
-char                    GGame::LoadGameFilename[MAX_PATH];
-bool                    GGame::SavingMap;
+// BW1W120 00d01990 BW1M119 019c96fc
+static bool32_t VideoMusicStarted = false;
+LH_AudioBank*   GGame::IntroSoundBank = NULL;
+// BW1W120 00d01998 BW1M119 019c96f4
+static UINT VideoTimer = 0;
+int         GGame::VideoPreviousPause = 0;
+bool32_t    GGame::VideoPreviousWideScreen = false;
+float       GGame::VideoLetterboxScale = 1.0f;
+uint32_t    GGame::TutorialState = 0;
+char        GGame::LoadGameFilename[MAX_PATH];
+bool        GGame::SavingMap;
 
 LHInetWeatherLocation LHInetWeather::CurrentLocation;
 LHInetWeather         LHInetWeather::Weather;
@@ -386,6 +389,7 @@ UniqueKeyHeap*   LocalObjectHeap;
 FallingSpell*    GGame::FallingSpellVideo;
 CRITICAL_SECTION GGame::VideoTimerSection;
 
+// BW1W120 00d019a8 BW1M119 016d4458
 static bool       TurnOffMouseMove = false;
 bool              GGame::ScriptRebootRequested = false;
 uint32_t          GGame::StartTime = 0;
@@ -1305,6 +1309,7 @@ void GGame::ProcessNetworkPackets()
 	}
 	if ((GameFlags & GAME_FLAG_PAUSED) && (GGlobal::Global.EditorMode || ViewMode == GAME_VIEW_MODE_INSIDE_CITADEL))
 	{
+		// BW1W120 00cd3ae8 BW1M119 016d4454
 		static DWORD lastPausedTurn = GetTickCount();
 		if (GetTickCount() - lastPausedTurn > GAME_MILLISECONDS_PER_TURN)
 		{
@@ -1415,6 +1420,7 @@ void GGame::Loop()
 	SetGameTimeInc(0);
 	TimeInc = 0;
 	TurnFraction = 0.0f;
+	// BW1W120 00bec27c BW1M119 016d444c
 	static uint32_t playLogoOnFirstLoop = 1;
 	if (playLogoOnFirstLoop)
 	{
@@ -1502,11 +1508,14 @@ void GGame::Loop()
 		{
 			if ((GameFlags & GAME_FLAG_PAUSED) == 0)
 			{
-				static int      PreviousLoopTimerSample = 0;
+				// BW1W120 00d019b4 BW1M119 016d4444
+				static int PreviousLoopTimerSample = 0;
+				// BW1W120 00d019b8 BW1M119 016d443c
 				static uint32_t PreviousLoopGameTurn = 0;
-				static int      LoopTimeRemainder = 0;
-				int             sample = timer.MSeconds();
-				int             delta = sample - PreviousLoopTimerSample;
+				// BW1W120 00d019bc BW1M119 016d4434
+				static int LoopTimeRemainder = 0;
+				int        sample = timer.MSeconds();
+				int        delta = sample - PreviousLoopTimerSample;
 				PreviousLoopTimerSample = sample;
 				uint32_t gameTurn = GetGameTurn();
 				if (PreviousLoopGameTurn == gameTurn)
@@ -2958,6 +2967,7 @@ uint32_t GGame::MouseHandler(void* context, LH_MOUSE_EVENT_TYPE event_type, unsi
 		return (event_type & LH_MOUSE_EVENT_TYPE_REDRAW_MASK) == 0 &&
 		       ((event_type & LH_MOUSE_EVENT_TYPE_TIMER) == 0 || !LHSys.mouse.AnimType);
 	}
+	// BW1W120 00d019cc BW1M119 016d440c
 	static long MouseMoveTime = 0;
 	if ((long)time_delta > 0)
 	{
@@ -5121,7 +5131,8 @@ void DoCitadelDraw()
 
 // BW1W120 00bec284 BW1M119 0170ba38
 TempleRoomsEnum CurrentRoom = TEMPLE_ROOM_COUNT;
-static bool     InCitadelMultiplayer = false;
+// BW1W120 00d019d0 BW1M119 019c95fc
+static bool InCitadelMultiplayer = false;
 
 // clang-format off
 #if defined(VERSION_BW1W100)
