@@ -1412,6 +1412,9 @@ void GGame::Loop()
 			GGlobal::Global.audio->StopPlayingSoundEffect(LH_SAMPLE_LOGO, 0, AUDIO_SFX_BANK_TYPE_IN_GAME);
 		}
 	}
+#ifdef VERSION_BW1W100
+	FrontEnd::GatheringDialog->Show();
+#endif
 	if (showMainMenu)
 	{
 		FrontEnd::MainMenuDialog->Show();
@@ -1567,7 +1570,9 @@ void GGame::Loop()
 			}
 			g_enable_callbacks = callbacksEnabled;
 		}
+#ifndef VERSION_BW1W100
 		if (g_game->LandNumber != GAME_LAND_NUMBER_PLAYGROUND)
+#endif
 		{
 			if (FrontEnd::PreviousProfile[0] == 0 ||
 			    (g_game->GameMode != GAME_MODE_RESTART &&
@@ -1616,10 +1621,14 @@ void GGame::ProcessOneGameTurn()
 	FramesThisTurn = 0;
 	GameTimeMilliseconds += GameInfo.MillisecondsPerGameTurn;
 	ProcessGameInputs();
+#if defined(VERSION_BW1W100) || defined(VERSION_BW1W110) || defined(VERSION_BW1WCI)
+	ProcessGameCode();
+#else
 	if (!g_game->GameOver)
 	{
 		ProcessGameCode();
 	}
+#endif
 	ProcessWeather();
 	DoWallHuggerLookahead();
 	if (RepairMissingMothers == 1)
@@ -2311,6 +2320,7 @@ bool32_t GGame::Close()
 	help_system->ToBeDeleted(0);
 	help_system = NULL;
 	help_profile = NULL;
+#ifndef VERSION_BW1W100
 	CreatureDanceLineInput* lineInput = CreatureDanceLineIn;
 	if (lineInput != NULL)
 	{
@@ -2320,6 +2330,7 @@ bool32_t GGame::Close()
 	}
 	CreatureDanceLineIn = NULL;
 	MusicMoodController::CreatureMusicMoodEnabled = 0;
+#endif
 	GameThing::ProcessDeadList(1);
 	SoundMap->Reset();
 	camera->ToBeDeleted(0);
@@ -2389,6 +2400,9 @@ bool32_t GGame::InitOneTimeOnly()
 	key_buffer.Init(0x80);
 	Report3D("LoadTextScript\n");
 	RenderLoadingFrame(true);
+#ifdef VERSION_BW1W100
+	GSetup::LoadTextScripts();
+#endif
 	RenderLoadingFrame(true);
 #ifndef VERSION_BW1W100
 	MPFEData::CreatureFileChecksum = GetCreatureFileChecksum();
@@ -2978,7 +2992,11 @@ void GGame::SetupPlayers()
 	for (unsigned int i = 0; i < PLAYER_NAME_NEUTRAL; ++i)
 	{
 		char playerName[200];
+#if defined(VERSION_BW1W120) || defined(VERSION_BW1W130)
 		sprintf(playerName, "Player[%d]", i + 1);
+#else
+		sprintf(playerName, "Player[%d]", i);
+#endif
 		if (players[i].GetNextInterfaceStatus(NULL) == NULL)
 		{
 			players[i].Init(PLAYER_TYPE_0, (uint8_t)i, CHAR2WCHAR(playerName), (uint8_t)i);
@@ -3932,7 +3950,11 @@ void GGame::AddPlayerSparkles()
 			if (status == MyInterface()->status)
 				continue;
 			if (player->type == PLAYER_TYPE_HUMAN && status->GetInterface()->player == NULL)
+#ifdef VERSION_BW1W100
+				return;
+#else
 				continue;
+#endif
 			LHPoint  pos = status->GetCameraPos();
 			LHPoint  velocity(0.0f, 0.0f, 0.0f);
 			uint32_t colour = player->GetPlayer3DColor().GetColor() & LH3D_COLOR_RGB_MASK;
@@ -4316,7 +4338,10 @@ void GGame::OnNewGame()
 			started = true;
 		}
 	}
+#endif
+#ifndef VERSION_BW1W100
 	DoYesNoSkipTutorialRequestersIfNecessary();
+#endif
 	if (started && !(g_game->GameFlags & GAME_FLAG_PAUSED))
 	{
 		g_game->script->SetupScreenFadeTo(0, 0, 0, 0);
