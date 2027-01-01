@@ -344,7 +344,7 @@ void ChallengeRoomCamera::Reinit()
 	lh3dcamera->GetCamera(NULL, lh3dcamera->Duration, &position, &focus);
 	EndPosition = position;
 	LHPoint offset = focus - position;
-	Heading = atan360(offset.x, offset.z) + HALF_PI_F;
+	Heading = atan360(offset.X(), offset.Z()) + HALF_PI_F;
 	Pitch = CHALLENGE_ROOM_CAMERA_DEFAULT_PITCH;
 	Distance = CHALLENGE_ROOM_CAMERA_DEFAULT_DISTANCE;
 	FocusExited = false;
@@ -361,7 +361,7 @@ void ChallengeRoomCamera::Init(char* file_name)
 	lh3dcamera->GetCamera(NULL, lh3dcamera->Duration, &position, &focus);
 	EndPosition = position;
 	LHPoint offset = focus - position;
-	Heading = atan360(offset.x, offset.z) + HALF_PI_F;
+	Heading = atan360(offset.X(), offset.Z()) + HALF_PI_F;
 	Pitch = CHALLENGE_ROOM_CAMERA_DEFAULT_PITCH;
 	Distance = CHALLENGE_ROOM_CAMERA_DEFAULT_DISTANCE;
 	ZoomMin = CHALLENGE_ROOM_CAMERA_DEFAULT_ZOOM_MIN;
