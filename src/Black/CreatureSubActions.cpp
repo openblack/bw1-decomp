@@ -1708,6 +1708,11 @@ int Creature::SubStatePerformFight()
 	}
 	Object*   object = dynamic_cast<Object*>(mind->agenda.SubActionAgenda.GetObjectArgument()->Pointer);
 	Creature* opponent = dynamic_cast<Creature*>(object);
+#ifdef VERSION_BW1WCI
+	float heightRatio = GetHeight() / opponent->GetHeight();
+	if (heightRatio < CREATURE_FIGHT_MIN_HEIGHT_RATIO || heightRatio > CREATURE_FIGHT_MAX_HEIGHT_RATIO)
+		return CREATURE_SUB_STATE_RESULT_FAILURE;
+#endif
 	if (opponent->GetLife() <= 0.0f && !IsControlledByScript())
 	{
 		GInterfaceStatus* status = GGame::g_game->MyInterfaceStatus();
