@@ -6054,6 +6054,18 @@ add_relocations:
   - source: 0x00B5271A
     type: x86_abs32
     target: 'label63'
+  - source: 0x00816E94
+    type: x86_abs32
+    target: '?Destroy@DialogBoxKeyBinding@@UAEXXZ'
+  - source: 0x00816E98
+    type: x86_abs32
+    target: '?InitSubDialogs@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EA0
+    type: x86_abs32
+    target: '?CloseNotification@DialogBoxBase@@UAEXXZ'
+  - source: 0x00816EA8
+    type: x86_abs32
+    target: '?WantsMouseControl@DialogBoxBase@@UAE_NXZ'
 
 
 dead_strip: true
