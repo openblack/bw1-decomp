@@ -45634,6 +45634,7 @@ _$S_00C6EEC4 = .data:0x00C6EEC4; // type:object size:0x4 scope:local
 ?Data@PSysBase@@1UStaticData@1@A = .data:0x00C6EEC8; // type:object size:0x3C scope:global
 _EighthScale = .data:0x00C6EF04; // type:object size:0x4 scope:local data:float
 _UnusedStatic2 = .data:0x00C6EF08; // type:object size:0x8 scope:local
+_ParticleZeroPoint = .data:0x00C6EF10; // type:object size:0xC scope:local
 _SecondsPerYear = .data:0x00C6EF48; // type:object size:0x4 scope:local
 _ParticleZeroPoint = .data:0x00C6EF50; // type:object size:0xC scope:local
 _?interleaved@?ED@??DrawAt@RenderParticleGJMesh@@UAEXABVDrawData@@@Z@4V?$GJVector@ULH3DColor@@@@A = .data:0x00C6EF60; // type:object size:0x14 scope:local
