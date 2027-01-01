@@ -89,6 +89,10 @@
 #undef ORIGINAL_LINE
 // 1.10 has one line fewer somewhere between the GameRand at 508 and the one at 2865.
 #define ORIGINAL_LINE(line) ((line) < 2865 ? (line) : (line) - 1)
+#elif defined(VERSION_BW1WCI)
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line)                                                                                            \
+	((line) + ((line) < 508 ? 1 : (line) < 2865 ? 15 : (line) < 3947 ? 18 : (line) < 5142 ? 24 : 25))
 #endif
 
 GTownInfo GTownInfo::Definitions[1];
@@ -123,6 +127,9 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 	this->tribe_type = tribe_type;
 #ifndef VERSION_BW1W100
 	ZeroBaseInfluence = zero_base_influence;
+#endif
+#ifdef VERSION_BW1WCI
+	InfluenceMultiplier = 1.0f;
 #endif
 	influence = GetBaseInfluence();
 	AddTownToPlayer(player);
@@ -177,6 +184,12 @@ void Town::DeleteDependancys()
 	MeetingList.ToBeDeletedEach();
 	PlannedList.ToBeDeletedEach();
 	BuildingSiteList.ToBeDeletedAll();
+#ifdef VERSION_BW1WCI
+	for (LHLinkedNode<FishFarm*>* node = FishFarms.GetStart(); node != NULL; node = node->next.Get())
+	{
+		node->payload->SetTown(NULL);
+	}
+#endif
 	FishFarms.RemoveAll();
 	SpellIconList.DeleteAll();
 	FlockList.RemoveAll();
@@ -204,7 +217,11 @@ void Town::DeleteDependancys()
 	}
 	GGame::g_game->GameLists.TownList.Remove(this);
 	forests.RemoveAll();
+#ifdef VERSION_BW1WCI
+	ArtifactList.ToBeDeletedEachLinked();
+#else
 	ArtifactList.RemoveAll();
+#endif
 	MissionaryList.DeleteAll();
 }
 
@@ -269,6 +286,12 @@ void Town::RemoveStructureFromTown(MultiMapFixed* structure)
 		{
 			RemoveWorkshop(workshop);
 		}
+#ifdef VERSION_BW1WCI
+		if (dynamic_cast<StoragePit*>(structure) != NULL)
+		{
+			SetStoragePit(NULL);
+		}
+#endif
 		AbodeList.Remove(abode);
 		if (AbodeList.count == 0 && PlannedList.count == 0 && stats.NumAdults + stats.NumChildren == 0)
 		{
@@ -1522,6 +1545,11 @@ uint32_t Town::SaveObject(LHOSFile& file, const MapCoords& offset)
 			        CongregationPos.ConvertToText(coordText), playerText);
 			GSetup::WriteToFile(this, file, text, strlen(text));
 		}
+#ifdef VERSION_BW1WCI
+		sprintf(text, GSetup::GetCommandAsText(SCRIPT_FEATURE_COMMANDS_SET_A_TOWNS_INFLUENCE_MULTIPLIER), ID,
+		        InfluenceMultiplier);
+		GSetup::WriteToFile(this, file, text, strlen(text));
+#endif
 	}
 	return saved;
 }
@@ -1680,6 +1708,9 @@ void Town::SetToZero()
 #endif
 	WorshipCount = 0;
 	influence = 0.0f;
+#ifdef VERSION_BW1WCI
+	InfluenceMultiplier = 1.0f;
+#endif
 	tribe_type = TRIBE_TYPE_NONE;
 	NearestTown = NULL;
 	totem = NULL;
@@ -2707,7 +2738,14 @@ float Town::GetRawDesire(TOWN_DESIRE_INFO desire_type)
 void Town::VillagerDead(Villager* villager, DEATH_REASON reason, GPlayer* player, float damage)
 {
 	stats.VillagerDead(villager, reason, player, damage);
+#ifdef VERSION_BW1WCI
+	if (GetPlayer() != NULL)
+	{
+		GetPlayer()->GetStats()->TotalDeaths++;
+	}
+#else
 	GetPlayer()->GetStats()->TotalDeaths++;
+#endif
 	player->GetStats()->VillagersKilled++;
 	if (graveyard.Get() != NULL)
 	{
@@ -2939,7 +2977,12 @@ void Town::SetStoragePit(StoragePit* storage_pit)
 	{
 		if (TemporaryResourceStorePots[type] != NULL && TemporaryResourceStorePots[type]->IsAvailable())
 		{
+#ifdef VERSION_BW1WCI
+			if (TemporaryResourceStorePots[type]->GetResource((RESOURCE_TYPE)type) > 0 &&
+			    !(GGame::g_game->GameFlags & GAME_FLAG_CLEARING_MAP))
+#else
 			if (TemporaryResourceStorePots[type]->GetResource((RESOURCE_TYPE)type) > 0)
+#endif
 			{
 				TemporaryResourceStorePots[type]->SetupReaction();
 			}
@@ -3047,6 +3090,9 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WriteIt(player_number);
 		file.WriteIt(worship_percentage);
 		file.WriteIt(WorshipCount);
+#ifdef VERSION_BW1WCI
+		file.WriteIt(InfluenceMultiplier);
+#endif
 		file.WriteIt(influence);
 		file.WriteIt(NumVillagersOnWayToWorshipSite);
 		file.WriteIt(AverageGameTurnsToTravelToWorshipSite);
@@ -3117,6 +3163,9 @@ bool32_t Town::Load(GameOSFile& file)
 		file.ReadIt(player_number);
 		file.ReadIt(worship_percentage);
 		file.ReadIt(WorshipCount);
+#ifdef VERSION_BW1WCI
+		file.ReadIt(InfluenceMultiplier);
+#endif
 		file.ReadIt(influence);
 		file.ReadIt(NumVillagersOnWayToWorshipSite);
 		file.ReadIt(AverageGameTurnsToTravelToWorshipSite);
@@ -3894,7 +3943,14 @@ StoragePit* Town::GetStoragePitEvenIfPlanned()
 	return NULL;
 }
 
+#ifdef VERSION_BW1WCI
+void Town::ResolveLoad()
+{
+	SetDiseapearFlag();
+}
+#else
 void Town::ResolveLoad() {}
+#endif
 
 bool32_t Town::FindClearArea(MapCoords& result, MapCoords& pos, float spiral_radius, float spiral_increment,
                              float radius, int (Object::*callback)() const, Object* obj)

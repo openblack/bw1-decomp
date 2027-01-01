@@ -208,8 +208,13 @@ public:
 	virtual bool32_t IsScriptContainer() const { return true; }
 	// BW1W120 00739220 BW1M119 015627e0
 	virtual bool32_t IsTown(Creature* creature) { return true; }
+#ifdef VERSION_BW1WCI
+	// BW1WCI 00755aa0 BW1MCI119 015946a0
+	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature) { return !Uninhabitable; }
+#else
 	// BW1W120 00739230 BW1M119 01562820
 	virtual bool32_t IsActivityObjectWhichCompassionAppliesTo(Creature* creature) { return true; }
+#endif
 	// BW1W120 00739240 BW1M119 01562880
 	virtual bool32_t IsActivityObjectWhichPlayfulnessAppliesTo(Creature* creature) { return true; }
 	// BW1W120 00739250 BW1M119 01000d70
