@@ -1790,7 +1790,7 @@ Black/KeyBuffer.cpp:
 	.text       start:0x005F9040 end:0x005F91E0
 	.rdata      start:0x009828D0 end:0x009828F0
 	.rdata$r    start:0x00A222E0 end:0x00A2232C align:8
-	.data       start:0x00C63F78 end:0x00C63FAA
+	.data       start:0x00C63F78 end:0x00C63FAA align:8
 
 Black/LandAlignement.cpp:
 	.text       start:0x005F91E0 end:0x005F9DC0
