@@ -4573,6 +4573,13 @@ add_relocations:
   - source: 0x00917FDC
     type: x86_abs32
     target: '??_ETownSpellIcon@@UAEPAXI@Z'
+# Football vtable entries for deleting destructors.
+  - source: 0x0090D87C
+    type: x86_abs32
+    target: '??_EGFootballPositionInfo@@UAEPAXI@Z'
+  - source: 0x0090D8AC
+    type: x86_abs32
+    target: '??_EFootball@@UAEPAXI@Z'
 # CImmMouse's local vtable: deleting destructor.
   - source: 0x00982160
     type: x86_abs32
