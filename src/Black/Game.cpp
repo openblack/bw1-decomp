@@ -15,7 +15,6 @@ char* const GGame::NetworkPassword = "Password";
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
 #include "GameVideo.h"
 #include "PCInput.h"
-#include "CreaturePhysical.h"
 #include "CreatureMorph.h"
 #include "EditorIconBase.h"
 #include "FallingSpell.h"
@@ -39,6 +38,7 @@ char* const GGame::NetworkPassword = "Password";
 #include "CreatureExplorationMap.h"
 #include "CreatureMentalAttributeTest.h"
 #include "LHInetWeather.h"
+#include "CreaturePhysical.h"
 #include "MPFEConnectionStatus.h"
 #include "MPFEStartGameData.h"
 #include "ServerLandscapeMap.h"

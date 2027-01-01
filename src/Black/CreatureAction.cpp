@@ -20,6 +20,7 @@
 #include "Citadel.h"                    /* For struct Citadel */
 #include "CitadelHeart.h"               /* For struct CitadelHeart */
 #include "ColourConstants.h"            /* For White */
+#include "CreaturePhysical.h"           /* For struct CreaturePhysical */
 #include "Creature.h"                   /* For struct Creature */
 #include "CreatureActionInfo.h"         /* For struct CreatureActionInfo */
 #include "CreatureAgenda.h"             /* For struct CreatureAgenda */
@@ -33,7 +34,6 @@
 #include "CreatureMorph.h"              /* For struct LH3DCreature */
 #include "DanceInfo.h"                  /* For struct GDanceInfo */
 #include "FishFarm.h"                   /* For struct FishFarm */
-#include "CreaturePhysical.h"           /* For struct CreaturePhysical */
 #include "Football.h"                   /* For struct Football */
 #include "Game.h"                       /* For struct GGame */
 #include "GameInfo.h"                   /* For struct GGameInfo */
