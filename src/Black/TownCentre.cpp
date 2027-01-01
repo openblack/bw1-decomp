@@ -106,7 +106,7 @@ void TownCentre::DeleteDependancys()
 	if (GetTown() != NULL)
 	{
 		Abode* replacement = NULL;
-		if (GetTown()->town_centre == this)
+		if (GetTown()->GetTownCentre() == this)
 		{
 			for (replacement = GetTown()->AbodeList.Get(); replacement != NULL; replacement = replacement->next)
 			{
@@ -212,7 +212,7 @@ void TownCentre::MakeFunctional()
 		return;
 	}
 	CreateTotemIfNecessary();
-	if (owner->town_centre == NULL)
+	if (owner->GetTownCentre() == NULL)
 	{
 		owner->town_centre = this;
 	}

@@ -441,9 +441,9 @@ bool32_t GComputerPlayer::CastSpellInStoragePit(CPDesireNode& node)
 bool32_t GComputerPlayer::RaiseTotemInTown(CPDesireNode& node)
 {
 	Town* town = dynamic_cast<Town*>(node.GetRelevantObject());
-	if (town != NULL && town->town_centre != NULL)
+	if (town != NULL && town->GetTownCentre() != NULL)
 	{
-		TotemStatue* statue = town->town_centre->totem_statue.Get();
+		TotemStatue* statue = town->GetTownCentre()->totem_statue.Get();
 		if (statue != NULL)
 		{
 			float raiseAmount = node.Argument.FloatValue;

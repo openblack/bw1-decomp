@@ -226,7 +226,7 @@ Town* MapCoords::GetNearestTownWithTownCentre(float t_max) const
 		for (Town* town = player->towns.head; town != NULL; town = town->next)
 		{
 			float distance = GetDistance(town->Pos);
-			if (distance < nearestDistance && (town->town_centre != NULL || town->IsBuildingTownCentre()))
+			if (distance < nearestDistance && (town->GetTownCentre() != NULL || town->IsBuildingTownCentre()))
 			{
 				nearestDistance = distance;
 				nearest = town;

@@ -95,7 +95,7 @@ GTownInfo GTownInfo::Definitions[1];
 
 uint32_t Town::CheckSum;
 
-Town::Town() : next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+Town::Town()
 {
 	SetToZero();
 }
@@ -107,12 +107,12 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIBE_TYPE tribe_type, char* name,
            unsigned long id, bool32_t zero_base_influence)
 #endif
-	: Container(coords, info, player), next(NULL), NearestTown(NULL), playtime(NULL), town_centre(NULL), field_0xea8(0)
+	: Container(coords, info, player)
 {
 	SetToZero();
 	belief.Init(this);
 	desire.Init(this);
-	field_0xea8 = 0;
+	field_0xea8 = NULL;
 	ID = id;
 	if (player == NULL)
 	{
@@ -148,7 +148,7 @@ Town::Town(const MapCoords& coords, const GTownInfo* info, GPlayer* player, TRIB
 
 void Town::DeleteDependancys()
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->ToBeDeleted(0);
 	}
@@ -226,7 +226,7 @@ void Town::AddStructureToTown(MultiMapFixed* structure)
 		AbodeList.AddToFirst(abode);
 		stats.LastAbodeAddedTurn = GGame::g_game->data.GameTurn;
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->AddStructure(structure);
 	}
@@ -280,7 +280,7 @@ void Town::RemoveStructureFromTown(MultiMapFixed* structure)
 		}
 	}
 	structure->SetTown(NULL);
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->RemoveStructure(structure);
 	}
@@ -583,7 +583,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_TOTEM:
-		if (GetPlayer()->IsNeutral() || totem.Get() != NULL || numSites != 0 || town_centre != NULL)
+		if (GetPlayer()->IsNeutral() || totem.Get() != NULL || numSites != 0 || town_centre.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
@@ -655,7 +655,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_TOWN_CENTRE:
-		if (town_centre != NULL || numSites != 0 || totem.Get() != NULL)
+		if (town_centre.Get() != NULL || numSites != 0 || totem.Get() != NULL)
 		{
 			desire = 0.0f;
 		}
@@ -674,7 +674,7 @@ float Town::GetDesireToBeBuilt(const GMultiMapFixedInfo* info, unsigned long num
 		}
 		break;
 	case ABODE_TYPE_SPELL_DISPENSER:
-		if (town_centre == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
+		if (town_centre.Get() == NULL || GetStoragePit() == NULL || graveyard.Get() == NULL || creche == NULL ||
 		    WorkshopList.count == 0)
 		{
 			desire = 0.0f;
@@ -1081,7 +1081,7 @@ void Town::ConvertUnstartedAbodesToPlanned()
 			}
 		}
 	}
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		playtime->OnConvertUnstartedAbodesToPlanned();
 	}
@@ -2046,7 +2046,7 @@ void Town::SetWorshipSite(WorshipSite* site)
 	{
 		AddBuildingSite(site);
 	}
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		town_centre->CreateTotemIfNecessary();
 	}
@@ -2246,7 +2246,7 @@ void Town::GiveSpellSeedType(SPELL_SEED_TYPE seed_type, const int (&held)[POWER_
 
 bool32_t Town::IsSpaceForNewTownCentreSpell()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		return town_centre->GetNumberOfSpells() < MAX_TOWN_CENTRE_SPELLS;
 	}
@@ -2306,7 +2306,7 @@ float Town::GetRadius()
 
 Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->Elements[type].CurrentDance.Get();
 	}
@@ -2315,7 +2315,7 @@ Dance* Town::GetPlaytimeDance(PLAYTIME_INFO type)
 
 bool32_t Town::AddPlaytimeVillager(Villager* villager)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return playtime->AddPlaytimeVillager(villager);
 	}
@@ -2324,7 +2324,7 @@ bool32_t Town::AddPlaytimeVillager(Villager* villager)
 
 PlaytimeElement* Town::GetPlaytime(PLAYTIME_INFO type)
 {
-	if (playtime != NULL)
+	if (playtime.Get() != NULL)
 	{
 		return &playtime->Elements[type];
 	}
@@ -2617,7 +2617,7 @@ void PlayerTownInteract::Process(Town* town)
 
 TotemStatue* Town::GetTotemStatue()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		return GetTownCentre()->totem_statue.Get();
 	}
@@ -3076,11 +3076,11 @@ bool32_t Town::Save(GameOSFile& file)
 		file.WriteSafe(ArtifactList);
 		file.WriteIt(belief);
 		file.WriteSafe(VillagerList);
-		file.WritePtr(NearestTown);
+		file.WritePtr(NearestTown.Get());
 		file.WriteSafe(playthings);
 		file.WriteSafe(AnimalList);
 		file.WritePtr(worship_site.Get());
-		file.WritePtr(town_centre);
+		file.WritePtr(town_centre.Get());
 		file.WriteSafe(PlannedList);
 		file.WriteIt(PlayerInteract);
 		file.WriteSafe(VillagersOnWayToWorshipSite);
@@ -3533,7 +3533,7 @@ float Town::GetPosWhereVillagersAre(const MapCoords& from, MapCoords& pos)
 	}
 	pos = GetCongregationPos();
 	locations.Insert(NEW(4511) TownLocation(pos, from));
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
 		pos = GetTownCentre()->Pos;
 		locations.Insert(NEW(4515) TownLocation(pos, from));
@@ -3734,9 +3734,9 @@ bool32_t Town::IsCompletelyDestroyed()
 
 GameThing* Town::GetTownBeliefAttackDefendObject()
 {
-	if (town_centre != NULL)
+	if (town_centre.Get() != NULL)
 	{
-		return town_centre;
+		return town_centre.Get();
 	}
 	StoragePit* storagePit = GetStoragePit();
 	if (storagePit != NULL)
@@ -4090,7 +4090,7 @@ float Town::GetDesireToGiveWorshippers()
 	{
 		return 0.0f;
 	}
-	if (town_centre == NULL || !town_centre->IsFunctional())
+	if (town_centre.Get() == NULL || !town_centre->IsFunctional())
 	{
 		return 0.0f;
 	}

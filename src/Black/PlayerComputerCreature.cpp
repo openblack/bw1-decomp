@@ -1094,7 +1094,7 @@ bool32_t GComputerPlayer::ForceCreatureToAttackTown(CPDesireNode& node)
 		GameThingWithPos* target = town->GetStoragePit();
 		if (!target)
 		{
-			target = town->town_centre;
+			target = town->GetTownCentre();
 			if (!target)
 			{
 				target = town->AbodeList.Get();
