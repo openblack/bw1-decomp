@@ -9,6 +9,7 @@
 #include <Lionhead/LH3DLib/development/LH3DIsland.h>
 #include <Lionhead/LH3DLib/development/LH3DMath.h>
 #include <Lionhead/LH3DLib/development/LH3DMesh.h>
+#include <Lionhead/LH3DLib/development/LH3DMeshVertices.h>
 #include <Lionhead/LH3DLib/development/LH3DSubMesh.h>
 
 #include "Chain.h"
@@ -125,9 +126,9 @@ float UR_Lightning::GetSearchRadius() const
 
 void LightningObjectInfo::GetTargetPos(LHPoint* pos) const
 {
-	Object* target = Target.Get();
 	if (Valid)
 	{
+		Object* target = GetTarget();
 		if (target)
 		{
 			GLandscape::ConvertMapCoordToLandscapePoint(target->Pos, *pos);
@@ -165,15 +166,12 @@ void UR_Lightning::FindTargetsInTriangle(AtomCollection* collection, UR_Lightnin
 	float     sinHeading = sinf(heading);
 	float     cosSplit = cosf(SplitAngle);
 	long      maxTargets = data->NumTargets;
-	MapCoords coords;
-	coords.SetX(centre.x);
-	coords.SetZ(centre.z);
-	coords.SetAltitude(0.0f);
-	long  size = (long)ceil(radius / MetresPerMapCell);
-	long  count = 4 * size * size;
-	float maxDist = 0.0f;
-	long  spiralX = 1;
-	long  spiralZ = 1;
+	MapCoords coords(centre.X(), centre.Z());
+	long      size = (long)ceil(radius / MetresPerMapCell);
+	long      count = 4 * size * size;
+	float     maxDist = 0.0f;
+	long      spiralX = 1;
+	long      spiralZ = 1;
 	while (count != 0)
 	{
 		LHPoint cellPos;
@@ -217,12 +215,15 @@ void UR_Lightning::FindTargetsInTriangle(AtomCollection* collection, UR_Lightnin
 		for (long i = 0; i < missing; i++)
 		{
 			LightningObjectInfo info;
-			float               angle = PSysManager::PSysFloatRand(QUARTER_PI_F) + heading;
-			float               distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
-			LHPoint             offset(cosf(angle) * distance, 0.0f, sinf(angle) * distance);
-			LHPoint             pos = centre + offset;
+			LHPoint             pos;
+			pos.Set(centre);
+			float   angle = PSysManager::PSysFloatRand(QUARTER_PI_F) + heading;
+			float   distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
+			LHPoint offset;
+			offset.Set(cosf(angle), 0.0f, sinf(angle));
+			pos += offset * distance;
 			pos.y = LH3DIsland::GetAltitude(pos) + LIGHTNING_TARGET_HEIGHT;
-			info.Position = pos;
+			info.Position.Set(pos);
 			info.Valid = false;
 			info.InRange = true;
 			data->Targets.PushBack(info);
@@ -254,15 +255,12 @@ void UR_Lightning::FindTargetsInCircle(AtomCollection* collection, UR_Lightning_
 	float     radius = GetSearchRadius();
 	LHPoint   centre = data->Position;
 	long      maxTargets = data->NumTargets;
-	MapCoords coords;
-	coords.SetX(centre.x);
-	coords.SetZ(centre.z);
-	coords.SetAltitude(0.0f);
-	long  size = (long)ceil(radius / MetresPerMapCell);
-	float radiusSq = radius * radius;
-	long  count = size * size;
-	long  spiralX = 1;
-	long  spiralZ = 1;
+	MapCoords coords(centre.X(), centre.Z());
+	long      size = (long)ceil(radius / MetresPerMapCell);
+	float     radiusSq = radius * radius;
+	long      count = size * size;
+	long      spiralX = 1;
+	long      spiralZ = 1;
 	while (count != 0)
 	{
 		if (data->Targets.GetSize() < maxTargets && coords.InBounds() == true)
@@ -296,12 +294,15 @@ void UR_Lightning::FindTargetsInCircle(AtomCollection* collection, UR_Lightning_
 		for (long i = 0; i < missing; i++)
 		{
 			LightningObjectInfo info;
-			float               angle = PSysManager::PSysFloatRand(TWO_PI);
-			float               distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
-			LHPoint             offset(cosf(angle) * distance, 0.0f, sinf(angle) * distance);
-			LHPoint             pos = centre + offset;
+			LHPoint             pos;
+			pos.Set(centre);
+			float   angle = PSysManager::PSysFloatRand(TWO_PI);
+			float   distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
+			LHPoint offset;
+			offset.Set(cosf(angle), 0.0f, sinf(angle));
+			pos += offset * distance;
 			pos.y = LH3DIsland::GetAltitude(pos) + LIGHTNING_TARGET_HEIGHT;
-			info.Position = pos;
+			info.Position.Set(pos);
 			info.Valid = false;
 			info.InRange = true;
 			data->Targets.PushBack(info);
@@ -311,17 +312,20 @@ void UR_Lightning::FindTargetsInCircle(AtomCollection* collection, UR_Lightning_
 
 void UR_Lightning::FindTargetsFromManager(AtomCollection* collection, UR_Lightning_CollectionData* data) const
 {
-	float         radius = GetSearchRadius();
-	LHPoint       centre = data->Position;
-	SpellTargets& targets = collection->Manager->Targets;
-	while (targets.GetSize() > 0)
+	float        radius = GetSearchRadius();
+	LHPoint      centre = data->Position;
+	MapCoords    coords(centre.X(), centre.Z());
+	long         size = (long)ceil(radius / MetresPerMapCell);
+	float        radiusSq = radius * radius;
+	PSysManager* manager = collection->Manager;
+	while (manager->Targets.GetSize() > 0)
 	{
 		LHPoint pos;
-		targets.TakeTarget(&pos);
-		if (pos.GetDistance2DSq(centre) < radius * radius)
+		manager->Targets.TakeTarget(&pos);
+		if (pos.GetDistance2DSq(centre) < radiusSq)
 		{
 			LightningObjectInfo info;
-			info.Position = pos;
+			info.Position.Set(pos);
 			info.Valid = false;
 			info.InRange = true;
 			data->Targets.PushBack(info);
@@ -333,10 +337,13 @@ void UR_Lightning::FindTargetsFromManager(AtomCollection* collection, UR_Lightni
 		for (long i = 0; i < missing; i++)
 		{
 			LightningObjectInfo info;
-			float               angle = PSysManager::PSysFloatRand(TWO_PI);
-			float               distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
-			LHPoint             offset(cosf(angle) * distance, 0.0f, sinf(angle) * distance);
-			LHPoint             pos = centre + offset;
+			LHPoint             pos;
+			pos.Set(centre);
+			float   angle = PSysManager::PSysFloatRand(TWO_PI);
+			float   distance = PSysManager::PSysFloatRand(radius * LIGHTNING_RANDOM_RADIUS_SCALE);
+			LHPoint offset;
+			offset.Set(cosf(angle), 0.0f, sinf(angle));
+			pos += offset * distance;
 			pos.y = LH3DIsland::GetAltitude(pos) + LIGHTNING_TARGET_HEIGHT;
 			info.Position = pos;
 			info.Valid = false;
@@ -415,7 +422,8 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	if (IsCastingFromHand(manager))
 	{
 		LHPoint ref = data->Position;
-		float   amount = depth == 0 ? 1.0f : 0.0f;
+		float   from = depth == 0 ? 1.0f : 0.0f;
+		float   to = 0.0f;
 		float   step = 1.0f / (collection->Atoms.GetCount() - 1.0f);
 		long    index = 0;
 		for (AtomCore* joint = collection->Atoms.First; joint; joint = joint->Next)
@@ -423,7 +431,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 			DrawOffset* offset = joint->GetDrawOffset();
 			if (!offset)
 				return;
-			offset->SetRefPos(ref, amount - amount * index * step);
+			offset->SetRefPos(ref, GJUtils::Linterp(from, to, index * step));
 			index++;
 		}
 	}
@@ -453,17 +461,16 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	}
 	else if (targets.GetSize() >= 2)
 	{
-		float fraction = PSysManager::PSysFloatRand(LIGHTNING_SPLIT_RANGE) + LIGHTNING_MIN_SPLIT;
-		end = start + (centre - start) * fraction;
+		GJUtils::Linterp(start, centre, PSysManager::PSysFloatRand(LIGHTNING_SPLIT_RANGE) + LIGHTNING_MIN_SPLIT, &end);
 	}
 	else
 		end = centre;
 	float hitX, hitZ;
 	if (LH3DIsland::RayCast(start, end, &hitX, &hitZ))
 	{
-		float dx = hitX - start.x;
-		float dz = hitZ - start.z;
-		if (dx * dx + dz * dz < end.GetDistance2DSq(start))
+		hitX -= start.X();
+		hitZ -= start.Z();
+		if (end.GetDistance2DSq(start) > hitX * hitX + hitZ * hitZ)
 			return;
 	}
 	DefensiveShield* shield = TDefensiveShields::IsPointInAMagicalShield(end, LIGHTNING_SHIELD_RADIUS);
@@ -473,7 +480,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 		shield->FindIntersect(start, end, LIGHTNING_SHIELD_RADIUS, &hit);
 		SpellEventInfo event(SPELL_EVENT_TYPE_SPELL, hit);
 		event.Target = shield->GetOwnerSpell();
-		event.Strength *= data->CommonHelper ? LIGHTNING_COMBINED_STRENGTH : 1.0f;
+		event.Strength *= !data->CommonHelper ? 1.0f : LIGHTNING_COMBINED_STRENGTH;
 		if (!manager->SpellEvent(event))
 		{
 			end = hit;
@@ -481,14 +488,14 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 		}
 		shield->SetHitPoint(hit);
 	}
+	long  nextDepth = depth + 1;
 	float startScale = scale * data->ForkScale / (depth + 1.0f);
-	float endScale = scale * data->ForkScale / (depth + 2.0f);
+	float endScale = scale * data->ForkScale / (nextDepth + 1.0f);
 	float length = end.GetRange(start);
 	if (collection->ParticleChain && NumTexturesToTile != -1)
 	{
 		long tiles = (long)(NumTexturesToTile * length / data->TargetDistance);
-		tiles = max(1, tiles);
-		collection->ParticleChain->NumTexturesForWholeChain = tiles;
+		collection->ParticleChain->NumTexturesForWholeChain = GJUtils::Max2(1L, tiles);
 	}
 	bool      opaque = scale > 1.0f;
 	float     step = 1.0f / (collection->Atoms.GetCount() - 1.0f);
@@ -496,14 +503,15 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	AtomCore* last = NULL;
 	for (AtomCore* atom = collection->Atoms.First; atom; atom = atom->Next)
 	{
-		LHPoint pos = start + (end - start) * (index * step);
+		LHPoint pos;
+		GJUtils::Linterp(start, end, index * step, &pos);
 		if (index && index != collection->Atoms.GetCount() - 1)
 		{
 			pos.x += (PSysManager::PSysFloatRand(RandomFrac * 2.0f) - RandomFrac) * length;
 			pos.z += (PSysManager::PSysFloatRand(RandomFrac * 2.0f) - RandomFrac) * length;
 		}
 		atom->SetLocalPos(pos);
-		atom->SetScale(startScale + (endScale - startScale) * index * step);
+		atom->SetScale(GJUtils::Linterp(startScale, endScale, index * step));
 		atom->SetAlpha(opaque ? 255 : LIGHTNING_MIN_ALPHA + PSysManager::PSysRand(255 - LIGHTNING_MIN_ALPHA));
 		last = atom;
 		index++;
@@ -512,13 +520,13 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 	{
 		GJVector<long>& first = data->ForkTargets[data->NextForkTargets++];
 		GJVector<long>& second = data->ForkTargets[data->NextForkTargets++];
-		float           dx = centre.x - start.x;
-		float           dz = centre.z - start.z;
+		LHPoint         direction(centre.x - start.x, 0.0f, centre.z - start.z);
 		for (long j = 0; j < targets.GetSize(); j++)
 		{
 			LHPoint pos;
 			data->Targets[targets[j]].GetTargetPos(&pos);
-			if ((pos.x - end.x) * dx + (pos.z - end.z) * dz > 0.0f)
+			LHPoint toTarget(pos.x - end.x, 0.0f, pos.z - end.z);
+			if (toTarget * direction > 0.0f)
 				first.PushBack(targets[j]);
 			else
 				second.PushBack(targets[j]);
@@ -535,14 +543,15 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 			first.Pop(&target);
 			second.PushBack(target);
 		}
+		const LHPoint&          forkPos = last->GetLocalPos();
 		CollectionAndOwnership& left = data->Collections[data->NextCollection++];
 		if (!left.Collection)
 			return;
-		RecursiveUpdateForkStructure(depth + 1, data, left, last->GetLocalPos(), first, childScale);
+		RecursiveUpdateForkStructure(nextDepth, data, left, forkPos, first, childScale);
 		CollectionAndOwnership& right = data->Collections[data->NextCollection++];
 		if (!right.Collection)
 			return;
-		RecursiveUpdateForkStructure(depth + 1, data, right, last->GetLocalPos(), second, childScale);
+		RecursiveUpdateForkStructure(nextDepth, data, right, forkPos, second, childScale);
 	}
 	else if (targets.GetSize() == 1 && continueFork)
 	{
@@ -551,7 +560,7 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 		CollectionAndOwnership& child = data->Collections[data->NextCollection++];
 		if (!child.Collection)
 			return;
-		RecursiveUpdateForkStructure(depth + 1, data, child, last->GetLocalPos(), next, childScale);
+		RecursiveUpdateForkStructure(nextDepth, data, child, last->GetLocalPos(), next, childScale);
 	}
 	else if (!stop)
 	{
@@ -567,13 +576,13 @@ void UR_Lightning::RecursiveUpdateForkStructure(long depth, UR_Lightning_Collect
 		LHPoint pos;
 		target.GetTargetPos(&pos);
 		SpellEventInfo event(SPELL_EVENT_TYPE_LANDSCAPE_COLLIDE, pos);
-		event.Strength = data->CommonHelper ? LIGHTNING_COMBINED_STRENGTH : 1.0f;
+		event.Strength *= !data->CommonHelper ? 1.0f : LIGHTNING_COMBINED_STRENGTH;
 		if (manager->OwnerSpell)
 			manager->SpellEvent(event);
 		else if (PSysGlobal::ApplyLightningEffect)
 		{
 			EffectValues effect;
-			effect.Setup(&GEffectInfo::Infos[EFFECT_INFO_WEATHER_LIGHTNING], NULL, NULL);
+			effect.Setup(&GEffectInfo::GetInfo()[EFFECT_INFO_WEATHER_LIGHTNING], NULL, NULL);
 			effect.ApplyEffectToPoint(pos);
 		}
 		if (data->CommonHelper)
@@ -668,9 +677,10 @@ void UR_Lightning::CreateForkStructure(AtomCollection* collection, UR_Lightning_
 	GJArray<long> groups;
 	groups.SetSize(numForks);
 	groups.FillWith(groups.GetSize(), ForkGroup);
-	while (collection->Atoms.First)
+	AtomCore* atom;
+	while ((atom = collection->Atoms.Head()) != NULL)
 	{
-		collection->DeleteFromAtomList(collection->Atoms.First);
+		collection->DeleteFromAtomList(atom);
 	}
 	AtomCore* parent = AtomCore::Create();
 	collection->InitNewAtom(parent, groups);
@@ -679,10 +689,10 @@ void UR_Lightning::CreateForkStructure(AtomCollection* collection, UR_Lightning_
 	{
 		return;
 	}
-	for (AtomCollection* fork = parent->SubCollections.First; fork; fork = fork->Next)
+	for (GJDoubleLinkList<AtomCollection>::Iterator fork(parent->SubCollections); !fork.IsFinished(); fork++)
 	{
 		CollectionAndOwnership entry;
-		entry.Collection = fork;
+		entry.Collection = fork.GetRef();
 		data->Collections.PushBack(entry);
 		fork->InterpolateDrawPos = false;
 		fork->ParticleChain = creator->CreateChain(MaxJointsPerFork);
@@ -698,7 +708,7 @@ void UR_Lightning::CreateForkStructure(AtomCollection* collection, UR_Lightning_
 		}
 		if (IsCastingFromHand(collection->Manager))
 		{
-			for (AtomCore* atom = fork->Atoms.First; atom; atom = atom->Next)
+			for (GJDoubleLinkList<AtomCore>::Iterator atom(fork->Atoms); !atom.IsFinished(); atom++)
 			{
 				atom->SetDrawOffset(NEW(467) DrawOffsetLT);
 			}
@@ -725,9 +735,10 @@ bool UR_Lightning::ActualModify(AtomCollection* collection) const
 	PSysManager* manager = collection->Manager;
 	if (manager->IsInState(PSYS_MANAGER_STATE_CLOSE_DOWN))
 	{
-		while (collection->Atoms.First)
+		AtomCore* atom;
+		while ((atom = collection->Atoms.Head()) != NULL)
 		{
-			collection->DeleteFromAtomList(collection->Atoms.First);
+			collection->DeleteFromAtomList(atom);
 		}
 		return false;
 	}
@@ -749,11 +760,11 @@ bool UR_Lightning::ActualModify(AtomCollection* collection) const
 		data->NumTargets = data->Targets.GetSize();
 		CreateForkStructure(collection, data);
 	}
-	AtomCore* atom = collection->Atoms.First;
-	if (!atom)
+	if (collection->Atoms.Head() == NULL)
 	{
 		return false;
 	}
+	AtomCore* atom = collection->Atoms.Head();
 	atom->SetLocalPos(data->Position);
 	CheckForCommonLightning(collection, data);
 	RenewTargets(collection, data);
@@ -811,14 +822,15 @@ void UR_Lightning::CheckForCommonLightning(AtomCollection* collection, UR_Lightn
 			float   length = direction.Normalize();
 			float   distance = toTarget.Normalize();
 			LHPoint heading(cosf(data->Heading), 0.0f, sinf(data->Heading));
-			if (cosf(other->Heading) * heading.x + sinf(other->Heading) * heading.z > 0.0f)
+			LHPoint otherHeading(cosf(other->Heading), 0.0f, sinf(other->Heading));
+			if (otherHeading * heading > 0.0f)
 			{
 				LHPoint average = (direction + heading) * 0.5f;
 				LHPoint fork = other->TargetCentre - average * LIGHTNING_COMMON_FORK_FRACTION * min(length, distance);
 				LHPoint toFork = fork - data->Position;
 				float   forkDistance = toFork.Normalize();
 				if (GetSearchRadius() > forkDistance &&
-				    toFork.x * heading.x + toFork.z * heading.z > cos(PI_F * LIGHTNING_COMMON_ANGLE_FRACTION))
+				    toFork.X() * heading.X() + toFork.Z() * heading.Z() > cosf(PI_F * LIGHTNING_COMMON_ANGLE_FRACTION))
 				{
 					data->CommonForkPosition = fork;
 					other->SetCommonHelper(data, CommonGlowGroup);
@@ -966,7 +978,7 @@ void UR_ObjectArcer::CreateArc(AtomCollection* collection) const
 
 void UR_ObjectArcer::UpdateArc(AtomCollection* collection, AtomData* data) const
 {
-	float   distance = sqrt((data->Start - data->End).GetSquareNorm());
+	float   distance = (data->Start - data->End).GetNorme();
 	LHPoint startTangent = data->StartTangent;
 	LHPoint endTangent = data->EndTangent;
 	LHPoint random;
@@ -980,7 +992,7 @@ void UR_ObjectArcer::UpdateArc(AtomCollection* collection, AtomData* data) const
 	spline.InitParams(data->Start, data->End, startTangent, endTangent);
 	float step = 1.0f / (collection->Atoms.GetCount() - 1.0f);
 	long  i = 0;
-	for (AtomCore* atom = collection->Atoms.First; atom; atom = atom->Next)
+	for (GJDoubleLinkList<AtomCore>::Iterator atom(collection->Atoms); !atom.IsFinished(); atom++)
 	{
 		LHPoint pos = spline.EvalAtT(i * step);
 		LHPoint offset;
@@ -1004,12 +1016,7 @@ void UR_ObjectArcer::SetUpArcPoints(AtomData* data) const
 	{
 		return;
 	}
-	long vertices = 0;
-	for (long i = 0; i < mesh->GetSubmeshCount(); i++)
-	{
-		vertices += mesh->GetListPtrSubmesh()[i]->GetVerticesCount();
-	}
-	if (vertices <= 0)
+	if (mesh->GetVerticesCount() <= 0)
 	{
 		return;
 	}
@@ -1059,17 +1066,18 @@ bool UR_ObjectArcer::ModifyAtomCollection(AtomCollection* collection) const
 			collection->DeleteFromAtomList(atom);
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* atom = collection->Atoms.First; atom != NULL; atom = next)
+	GJDoubleLinkList<AtomCore>::Iterator atom(collection->Atoms);
+	while (!atom.IsFinished())
 	{
-		next = atom->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(atom);
+		next++;
 		AtomData* data;
 		atom->GetModifierData(this, data);
 		data->ValidateTarget();
 		data->TicksUntilUpdate--;
 		if (data->Arc.Target.Get() == NULL)
 		{
-			collection->DeleteFromAtomList(atom);
+			collection->DeleteFromAtomList(atom.GetRef());
 		}
 		else
 		{
@@ -1084,6 +1092,7 @@ bool UR_ObjectArcer::ModifyAtomCollection(AtomCollection* collection) const
 			}
 			ModifySubCollection(atom->SubCollections.First, data);
 		}
+		atom = next;
 	}
 	return true;
 }
@@ -1140,16 +1149,18 @@ bool UR_LightningStrike::ModifyAtomCollection(AtomCollection* collection) const
 			atom->StartSound(sound);
 		}
 	}
-	AtomCore* next;
-	for (AtomCore* atom = collection->Atoms.First; atom != NULL; atom = next)
+	GJDoubleLinkList<AtomCore>::Iterator atom(collection->Atoms);
+	while (!atom.IsFinished())
 	{
-		next = atom->Next;
+		GJDoubleLinkList<AtomCore>::Iterator next(atom);
+		next++;
 		AtomData* data;
 		atom->GetModifierData(this, data);
 		if (atom->GetAtomAge() > data->Duration)
 		{
-			collection->DeleteFromAtomList(atom);
+			collection->DeleteFromAtomList(atom.GetRef());
 		}
+		atom = next;
 	}
 	return true;
 }
