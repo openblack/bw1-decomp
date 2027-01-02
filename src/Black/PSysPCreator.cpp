@@ -40,17 +40,16 @@
 #include <Lionhead/LH3DLib/development/LH3DSprite.h>
 #include <Lionhead/LHFile/ver3.0/LHOSFile.h>
 
-// BW1W120 00d4ed60 BW1M119 01b42a90
-static GJVector<LH3DSprite*> Pool;
+GJVector<LH3DSprite*> SpriteBank::Pool;
 
 void SpriteBank::Reset()
 {
-	for (long i = 0; i < Pool.Size; i++)
+	for (long i = 0; i < Pool.GetSize(); i++)
 	{
-		if (Pool.Data[i] != NULL)
+		if (Pool[i] != NULL)
 		{
-			Pool.Data[i]->Release();
-			Pool.Data[i] = NULL;
+			Pool[i]->Release();
+			Pool[i] = NULL;
 		}
 	}
 	Pool.Clear();
@@ -58,10 +57,10 @@ void SpriteBank::Reset()
 
 LH3DSprite* SpriteBank::CreateSprite(bool32_t use_material)
 {
-	if (Pool.Size != 0)
+	if (Pool.GetSize() != 0)
 	{
-		LH3DSprite* sprite = Pool.Data[Pool.Size - 1];
-		Pool.Size--;
+		LH3DSprite* sprite;
+		Pool.Pop(&sprite);
 		if (sprite != NULL)
 		{
 			sprite->SetToZero();
@@ -77,7 +76,7 @@ LH3DSprite* SpriteBank::CreateSprite(bool32_t use_material)
 
 void SpriteBank::ReleaseSprite(LH3DSprite* sprite)
 {
-	if (Pool.Size >= SPRITE_BANK_MAX_POOLED_SPRITES)
+	if (Pool.GetSize() >= SPRITE_BANK_MAX_POOLED_SPRITES)
 	{
 		sprite->Release();
 	}
@@ -106,14 +105,15 @@ void ParticleCreator::InitAtomColour(AtomCore* core)
 			}
 			if (UsePlayerColorBlend != 1.0f)
 			{
-				uint8_t blend = (uint8_t)(UsePlayerColorBlend * 255.0f);
-				colour = LH3D_BLEND_COLOR(LH3D_COLOR_WHITE, colour, blend);
+				long blend = (long)(UsePlayerColorBlend * 255.0f);
+				colour = LH3DBlendColor(LH3D_COLOR_WHITE, colour, (uint8_t)blend);
 			}
-			core->Colour = GJUtils::ModulateColor(colour, core->Colour.GetColor());
+			core->Colour = GJUtils::ModulateColor(core->Colour.GetColor(), colour);
 		}
 	}
 	core->Specular = (((SpecColorR << 8) | SpecColorG) << 8) | SpecColorB;
-	core->BaseScale = InitialScale;
+	float scale = InitialScale;
+	core->BaseScale = scale;
 }
 
 RenderParticle* ParticlePointCreator::CreateParticle(AtomCore* core)
@@ -298,10 +298,18 @@ RenderParticle* ParticleMeshCreatorAnimTextured::CreateParticle(AtomCore* core)
 		{
 			particle->UseGlobalAlpha = UseGlobalAlpha;
 		}
-		float frameRate = FrameRate;
-		if (RandomiseFrameRate && FrameRateMax != FrameRate)
+		float frameRate;
+		if (RandomiseFrameRate)
 		{
-			frameRate += PSysManager::PSysFloatRand(FrameRateMax - FrameRate);
+			frameRate = FrameRate;
+			if (FrameRateMax != FrameRate)
+			{
+				frameRate += PSysManager::PSysFloatRand(FrameRateMax - FrameRate);
+			}
+		}
+		else
+		{
+			frameRate = FrameRate;
 		}
 		PSysAnimInfo animInfo;
 		long         numFrames;

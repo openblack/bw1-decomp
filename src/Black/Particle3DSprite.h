@@ -59,14 +59,10 @@ public:
 	LH3DSprite* GetSprite();
 
 	// BW1W120 0055f000 BW1M119 inlined
-	Particle3DSprite() : Alpha(0xff)
+	Particle3DSprite()
+		: Alpha(0xff), FrameOffset(0), CentreAtBase(0), StretchVertically(0), IgnoreRotation(0), UseLandscapeColor(0),
+		  PreviousScale(1.0f), Scale(1.0f)
 	{
-		FrameOffset = 0;
-		CentreAtBase = 0;
-		StretchVertically = 0;
-		IgnoreRotation = 0;
-		UseLandscapeColor = 0;
-		PreviousScale = Scale = 1.0f;
 		Sprite = NULL;
 		Creator = NULL;
 	}
