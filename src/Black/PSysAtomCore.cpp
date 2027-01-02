@@ -1,3 +1,4 @@
+#include "ParticleConstants.h" /* For ParticleZeroPoint */
 #include "PSysAtomCore.h"
 
 #include "Alignment.h" /* For GAlignment */
@@ -22,11 +23,11 @@
 #include <Lionhead/LH3DLib/development/LH3DMath.h>        /* For TWO_PI */
 #include <Lionhead/LH3DLib/development/LHMatrixHelpers.h> /* For SetRotationZ */
 
-// BW1W120 00d4e108 BW1M119 01b41ea4
-static const LHPoint NoParentVelocity(0.0f, 0.0f, 0.0f);
-
 // BW1W120 009354c4 BW1M119 0164e1c8
 static const float SpeedOfSound = 347.0f;
+
+// BW1W120 00d4e114 BW1M119 null
+static int UnusedStatic = 0;
 
 long AtomCore::NumCores = 0;
 long AtomCollection::NumCollections = 0;
@@ -49,16 +50,6 @@ AtomCore::AtomCore()
 	NumCores++;
 	RotationMatrix.SetIdentity();
 	RandomSeed = 0;
-}
-
-uint32_t AtomCore::GetSaveType()
-{
-	return GAME_THING_TYPE_ATOM_CORE;
-}
-
-char* AtomCore::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
 }
 
 AtomCore::~AtomCore()
@@ -400,7 +391,7 @@ void AtomCore::GetLastGlobalMovement(LHPoint* movement) const
 	}
 	else
 	{
-		*movement = NoParentVelocity;
+		*movement = ParticleZeroPoint;
 	}
 }
 
@@ -550,16 +541,6 @@ AtomCollection::AtomCollection() : Previous(NULL), Next(NULL)
 	Init();
 }
 
-uint32_t AtomCollection::GetSaveType()
-{
-	return GAME_THING_TYPE_ATOM_COLLECTION;
-}
-
-char* AtomCollection::GetDebugText()
-{
-	return PSYS_DEBUG_TEXT;
-}
-
 AtomCollection::AtomCollection(AtomCore* parent_atom, PSysManager* manager, long group) : Previous(NULL), Next(NULL)
 {
 	Init();
@@ -674,7 +655,7 @@ const LHPoint* AtomCollection::GetCurrentParentVel()
 {
 	if (ParentAtom == NULL)
 	{
-		return &NoParentVelocity;
+		return &ParticleZeroPoint;
 	}
 	return &ParentAtom->Velocity;
 }
