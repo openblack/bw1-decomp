@@ -5853,6 +5853,9 @@
 0x0069F086 padding_bytes 00d84910d9590cc20400  # PSysLocal
 0x0069F25A padding_bytes d9e926feffff  # PSysLocal
 0x0069F448 padding_bytes 5d5b83c424c20400  # PSysLocal
+0x0069F4D3 jmp_run 0x0069F448  # PSysMagicSystem
+0x0069F507 copy_run 0x0069F4D3  # PSysMagicSystem
+0x006A152A copy_run 0x006A1230  # PSysMagicSystem
 0x006A2313 jmp_run 0x006A2282  # PSysModifiers
 0x006A2347 copy_run 0x006A2313  # PSysModifiers
 0x006A2379 jmp_run 0x006A2347  # PSysModifiers
