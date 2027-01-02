@@ -84,6 +84,11 @@ public:
 	// BW1W120 006748b0 BW1M119 0109b230
 	AtomCollection(AtomCore* parent_atom, PSysManager* manager, long group);
 
+	// BW1W120 inlined BW1M119 inlined
+	static AtomCollection* Create(AtomCore* parent_atom, PSysManager* manager, long group)
+	{
+		return NEW(123) AtomCollection(parent_atom, manager, group);
+	}
 	// BW1W120 00674820 BW1M119 013eb040
 	static void OnClearMap();
 
