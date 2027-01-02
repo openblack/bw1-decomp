@@ -67,9 +67,9 @@ public:
 	bool32_t IsNameUsed(const char* name);
 
 	// BW1W120 00672420 BW1M119 013e6910
-	virtual ~PersistentOwner();
+	virtual ~PersistentOwner() { Clear(); }
 	// BW1W120 00672410 BW1M119 013e7ec0
-	virtual void DefineProperties(PropertyList* list);
+	virtual void DefineProperties(PropertyList* list) {}
 	// BW1W120 006723b0 BW1M119 013e6490
 	virtual void Clear();
 

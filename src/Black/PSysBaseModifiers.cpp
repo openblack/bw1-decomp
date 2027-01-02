@@ -1,26 +1,31 @@
-#include "GameTimeConstants.h"
-#include "PSysModifiers.h" /* For class BaseCollectionModifierData */
-#include "PSysAtomCore.h"  /* For class AtomCollection, class AtomCore */
+#include "CellSize.h"          /* For CellSize */
+#include "ParticleConstants.h" /* For ParticleZeroPoint */
+#include "PSysModifiers.h"     /* For class BaseCollectionModifierData */
+#include "PSysAtomCore.h"      /* For class AtomCollection, class AtomCore */
 #include "PSysBaseModifiers.h"
 #include "PSysEvents.h" /* For class TEventCondition */
 
-AtomCollectionModifier::AtomCollectionModifier(PersistentOwner* owner) : Persistent(owner)
+float FloatProvider::GetValueForCollection(AtomCollection* collection)
+{
+	return Value;
+}
+
+AtomCollectionModifier::AtomCollectionModifier(PersistentOwner* owner) : Persistent(owner), Group(-1)
 {
 	Condition = NULL;
 	ReferenceCount = 0;
 	RemoveOnCloseDown = false;
-	Group = -1;
 	Flags = PSYS_MODIFIER_FLAGS_ATOM_COLLECTION_MODIFIER;
 }
 
-void AtomCollectionModifier::AddReference(AtomCollection* collection) const
+bool AtomCollectionModifier::PossiblyModifyAtomCollection(AtomCollection* collection) const
 {
-	ReferenceCount++;
-}
-
-void AtomCollectionModifier::DeleteReference(AtomCollection* collection) const
-{
-	ReferenceCount--;
+	if (Condition != NULL && !Condition->ConditionAlwaysTrueForCollection() &&
+	    Condition->ConditionTrueForCollection(collection) == Condition->InvertResponse)
+	{
+		return true;
+	}
+	return ModifyAtomCollection(collection);
 }
 
 bool AtomCollectionModifier::ModifyAtomCollection(AtomCollection* collection) const
@@ -48,3 +53,5 @@ bool AtomCollectionModifier::ModifyAtomCollection(AtomCollection* collection) co
 	}
 	return true;
 }
+
+void AtomCollectionModifier::ModifyAtomCore(AtomCore* core) const {}

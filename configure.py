@@ -1489,7 +1489,7 @@ config.libs = [
             GameCodeObject(NonMatching, "Black/PSys3d.cpp"),
             GameCodeObject(NonMatching, "Black/PSysAtomCore.cpp"),
             GameCodeObject(Matching, "Black/PSysBase.cpp", pch=PCH_EXCEPT_NO_STRING),
-            GameCodeObject(NonMatching, "Black/PSysBaseModifiers.cpp"),
+            GameCodeObject(Matching, "Black/PSysBaseModifiers.cpp"),
             GameCodeObject(NonMatching, "Black/PSysBeam.cpp", pch=PCH_EXCEPT_NO_STRING),
             GameCodeObject(NonMatching, "Black/PSysCreature.cpp"),
             GameCodeObject(NonMatching, "Black/PSysDraw.cpp"),

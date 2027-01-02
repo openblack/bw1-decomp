@@ -18,6 +18,21 @@
 
 PSysUtilityPSys* PSysUtilityPSys::Instance;
 
+LH3DSprite* ParticleCreator::CreateSprite()
+{
+	return NULL;
+}
+
+LH3DObject* ParticleCreator::CreateLH3DObject()
+{
+	return NULL;
+}
+
+GJBitmap* ParticleCreator::GetBitmap()
+{
+	return NULL;
+}
+
 long SpellTargets::GetNumObjects()
 {
 	return Objects.GetSize();

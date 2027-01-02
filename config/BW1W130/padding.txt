@@ -5713,6 +5713,10 @@
 0x0067A1D5 padding_bytes 34000200005fe9e5fdffff  # PSysBase
 0x0067A232 padding_bytes e103f3aa5f8bc25ec3e995ffffff  # PSysBase
 0x0067A2B6 padding_bytes 0000000089e972ffffff  # PSysBase
+0x0067A336 padding_bytes dc008908a3e976ffffff  # PSysBaseModifiers
+0x0067A397 padding_bytes 00c390d9e996ffffff  # PSysBaseModifiers
+0x0067A3C9 padding_bytes 66ff490cc20400  # PSysBaseModifiers
+0x0067A483 padding_bytes f59a130083c4048bc65ec20400  # PSysBaseModifiers
 0x0067C63B jmp_run 0x0067BD51  # PSysBeam
 0x0067C657 jmp_run 0x0067C63B  # PSysBeam
 0x0067C685 copy_run 0x0067C657  # PSysBeam
