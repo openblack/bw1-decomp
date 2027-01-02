@@ -18,7 +18,7 @@ public:
 template <class T>
 void SimpleSpline<T>::InitParams(const T& start, const T& end, const T& start_tangent, const T& end_tangent)
 {
-	const float basis[4][4] = {
+	float basis[4][4] = {
 		{2.0f, -2.0f, 1.0f, 1.0f},   //
 		{-3.0f, 3.0f, -2.0f, -1.0f}, //
 		{0.0f, 0.0f, 1.0f, 0.0f},    //
