@@ -1,3 +1,4 @@
+#include "CellSize.h"          /* For CellSize */
 #include "ParticleConstants.h" /* For ParticleZeroPoint */
 #include "PSysModifiers.h"     /* For class BaseCollectionModifierData */
 #include "PSysAtomCore.h"      /* For class AtomCollection, class AtomCore */

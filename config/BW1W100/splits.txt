@@ -2395,7 +2395,7 @@ Black/PSys3d.cpp:
 
 Black/PSysAtomCore.cpp:
 	.text       start:0x0061CCC0 end:0x0061E840
-	.rdata      start:0x008702E8 end:0x008704F8
+	.rdata      start:0x008702E8 end:0x008704F4
 	.rdata$r    start:0x008E6CF8 end:0x008E6DA4
 	.CRT$XCU    start:0x008F6D04 end:0x008F6D10 align:4
 	.data       start:0x00B25968 end:0x00B259C0
@@ -2408,7 +2408,7 @@ Black/PSysBase.cpp:
 
 Black/PSysBaseModifiers.cpp:
 	.text       start:0x0061EC70 end:0x0061EDB0
-	.rdata      start:0x008704F8 end:0x0087051C
+	.rdata      start:0x008704F4 end:0x0087051C
 	.rdata$r    start:0x008E6DA8 end:0x008E6DF4
 	.CRT$XCU    start:0x008F6D18 end:0x008F6D1C align:4
 	.bss        start:0x00C6EF10 end:0x00C6EF20
