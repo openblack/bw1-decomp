@@ -10,10 +10,16 @@
 #include "Creature.h"
 #include "CreatureMental.h"
 #include "CreatureMentalBeliefs.h"
+#include "Creature3D.h"
+#include "CreaturePhysical.h"
 #include "Flock.h"
 #include "Forest.h"
 #include "Game.h"
 #include "GameInfo.h"
+#ifdef VERSION_BW1WCI
+#include "CreatureAttitudeToCreature.h"
+#include "PlannedAbode.h"
+#endif
 #include "Player.h"
 #include "TotemStatue.h"
 #include "Town.h"
@@ -22,6 +28,11 @@
 #include "Utils.h"
 #include "Villager.h"
 #include "VillagerStateTableInfo.h"
+
+#ifdef VERSION_BW1WCI
+#undef ORIGINAL_LINE
+#define ORIGINAL_LINE(line) ((line) + 43)
+#endif
 
 CreatureBelief::CreatureBelief()
 {
@@ -155,7 +166,12 @@ CreatureBelief* CreatureMental::CreateBelief(GameThingWithPos* object, GPlayer* 
 	if (type < CREATURE_BELIEF_TYPE_LAST)
 	{
 		CreatureBelief* belief = beliefs.AllocatedLists[type].GetSlot(this);
-		belief->FillInAllAttributes(object, player);
+#ifdef VERSION_BW1WCI
+		if (belief != NULL)
+#endif
+		{
+			belief->FillInAllAttributes(object, player);
+		}
 		return belief;
 	}
 	return NULL;
@@ -367,18 +383,38 @@ void CreatureBeliefAboutVillager::UpdateAttributes(Creature* creature, GameThing
 	{
 		state = (VILLAGER_STATES)villager->action.states[LIVING_ACTION_INDEX_FINAL];
 	}
+#ifdef VERSION_BW1WCI
+	if (state == VILLAGER_STATE_MOVE_ON_PATH)
+	{
+		state = (VILLAGER_STATES)villager->action.states[LIVING_ACTION_INDEX_FINAL];
+	}
+#endif
 	if (state == VILLAGER_STATE_GOTO_STORAGE_PIT_FOR_FOOD &&
 	    GUtils::GetDistanceInMetres(villager->Pos, villager->goal) > CREATURE_BELIEF_VILLAGER_FAR_FROM_STORAGE_PIT)
 	{
 		state = VILLAGER_STATE_DECIDE_WHAT_TO_DO;
 	}
 	unsigned long action = GVillagerStateTableInfo::GetInfo()[state].ActionKnownAbout;
+#ifdef VERSION_BW1WCI
 	if (action != CREATURE_ACTION_KNOWN_ABOUT_NONE &&
-	    !creature->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action))
+	    ((action != CREATURE_ACTION_KNOWN_ABOUT_BUILD && action != CREATURE_ACTION_KNOWN_ABOUT_USE_STORAGE_PIT) ||
+	     GUtils::GetDistanceInMetres(villager->Pos, villager->goal) <= CREATURE_BELIEF_VILLAGER_FAR_FROM_STORAGE_PIT))
+#else
+	if (action != CREATURE_ACTION_KNOWN_ABOUT_NONE)
+#endif
 	{
-		creature->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action);
-		creature->ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_EXAMINE_BY_FOLLOWING, this,
-		                                      NULL, false, true);
+		CreatureMental* mental = creature->mind;
+		if (!mental->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action))
+		{
+			creature->mind->ConsiderLearningAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action);
+#ifdef VERSION_BW1WCI
+			if (creature->mind->ActionsKnownAbout.KnowsAction(CREATURE_ACTION_LEARNING_TYPE_NORMAL, action))
+#endif
+			{
+				creature->ForceActivityAndForceAction(CREATURE_DESIRE_CURIOSITY, NULL, CREATURE_EXAMINE_BY_FOLLOWING,
+				                                      this, NULL, false, true);
+			}
+		}
 	}
 
 	Town* town = villager->GetTown();
@@ -443,6 +479,253 @@ bool32_t CreatureBelief::FindAttributeValue(ATTRIBUTE_TYPE type, unsigned long* 
 		}
 	}
 	return false;
+}
+
+void CreatureMental::RemoveBeliefsAboutDeletedObjects()
+{
+	bool32_t lostTrackedObject = false;
+#ifdef VERSION_BW1WCI
+	if (agenda.CurrentPlan.ObjectToActOn != NULL && agenda.CurrentPlan.ObjectToActOn->Pointer != NULL &&
+	    (agenda.CurrentPlan.ObjectToActOn->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		lostTrackedObject = true;
+	}
+#endif
+	for (uint32_t type = 0; type < ARRAY_SIZE(beliefs.lists); type++)
+	{
+		CreatureBelief* next;
+		for (CreatureBelief* belief = beliefs.lists[type].Head; belief != NULL; belief = next)
+		{
+			next = belief->Next;
+			if (belief->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE)
+			{
+				if (IsBeliefCurrentlyUsedInAgenda(belief))
+				{
+					lostTrackedObject = true;
+				}
+				bool32_t planCleared = false;
+				for (uint32_t i = 0; i < NUM_CREATURE_DESIRES; i++)
+				{
+					if (belief->IsUsedInPlan((CREATURE_DESIRES)i))
+					{
+						agenda.PlanState.plans[i].Clear();
+						planCleared = true;
+					}
+				}
+				if (planCleared)
+				{
+					agenda.PlanState.Initialise(this);
+				}
+				beliefs.lists[type].Remove(belief);
+				if (belief->Pointer == creature.Get()->physical->Creature3d->HeldObject)
+				{
+					creature.Get()->physical->ObjectCarried = NULL;
+					creature.Get()->physical->Creature3d->HeldObject = NULL;
+					lostTrackedObject = true;
+				}
+				else if (belief->Pointer == creature.Get()->physical->ObjectCarried)
+				{
+					creature.Get()->physical->ObjectCarried = NULL;
+					creature.Get()->physical->Creature3d->HeldObject = NULL;
+					lostTrackedObject = true;
+				}
+				if (agenda.ForcedActionBelief == belief)
+				{
+					agenda.ForcedActionBelief = NULL;
+					agenda.ForcedActionFunction = NULL;
+				}
+				DeleteBelief(belief);
+			}
+		}
+	}
+
+	for (uint32_t i = agenda.SubActionAgenda.GetSubActionIndex(); i < agenda.SubActionAgenda.NumSubActions; i++)
+	{
+		if (agenda.SubActionAgenda.SubActions[i].Belief != NULL &&
+		    agenda.SubActionAgenda.SubActions[i].Belief->Pointer != NULL)
+		{
+			if (!agenda.SubActionAgenda.SubActions[i].Belief->Pointer->IsAvailable())
+			{
+				agenda.SubActionAgenda.ClearSubActionAgenda();
+				lostTrackedObject = true;
+			}
+			if (agenda.SubActionAgenda.SubActions[i].OrderTarget != NULL &&
+			    (agenda.SubActionAgenda.SubActions[i].OrderTarget->Flags & GAME_THING_FLAG_UNAVAILABLE))
+			{
+				agenda.SubActionAgenda.ClearSubActionAgenda();
+				lostTrackedObject = true;
+			}
+		}
+	}
+
+	if (lostTrackedObject)
+	{
+		if (agenda.CurrentPlan.CreatureDesire == CREATURE_DESIRE_FEAR)
+		{
+			desires.MakeDesireLeastDominant(CREATURE_DESIRE_FEAR, creature.Get()->GetInfo(),
+			                                CREATURE_BELIEF_LOST_OBJECT_FEAR_DIVISOR);
+		}
+		creature.Get()->SendCandidateHelpScript(CREATURE_HELP_TYPE_FAILURE_EXPLANATION,
+		                                        CREATURE_FAILURE_EXPLANATION_CREATURE_LOST_OBJECT_HE_WAS_TRACKING, NULL,
+		                                        NULL, false);
+		ReconsiderDecision();
+	}
+
+	LHLinkedNode<Villager*>* nextVillager;
+	for (LHLinkedNode<Villager*>* villagerNode = creature.Get()->ControlledVillagers.GetStart(); villagerNode != NULL;
+	     villagerNode = nextVillager)
+	{
+		Villager* villager = villagerNode->payload;
+		nextVillager = villagerNode->next.Get();
+		if (villager->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE)
+		{
+			creature.Get()->ControlledVillagers.Remove(villager);
+		}
+	}
+
+	if (LookState.ScriptFocus && LookState.ScriptFocusType == CREATURE_LOOK_FOCUS_TYPE_OBJECT &&
+	    LookState.ScriptFocusObject != NULL &&
+	    (LookState.ScriptFocusObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		LookState.ScriptFocusObject = NULL;
+		LookState.ScriptFocus = false;
+	}
+#ifdef VERSION_BW1WCI
+	if (creature.Get()->PlannedBuilding != NULL &&
+	    (creature.Get()->PlannedBuilding->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->PlannedBuilding = NULL;
+		ReconsiderDecision();
+	}
+#endif
+	if (agenda.MimicState.Mimicking && agenda.MimicState.Object != NULL &&
+	    (agenda.MimicState.Object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.MimicState.Object = NULL;
+		ReconsiderDecision();
+	}
+	if (creature.Get()->InteractingObject != NULL &&
+	    (creature.Get()->InteractingObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->InteractingObject = NULL;
+	}
+	if (agenda.CreatedObject != NULL && (agenda.CreatedObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.CreatedObject = NULL;
+	}
+	if (AttitudeToPlayer.ObservedAction.Object != NULL &&
+	    (AttitudeToPlayer.ObservedAction.Object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		AttitudeToPlayer.ObservedAction.Object = NULL;
+	}
+	if (AttitudeToPlayer.ObservedAction.AssociatedObject != NULL &&
+	    (AttitudeToPlayer.ObservedAction.AssociatedObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		AttitudeToPlayer.ObservedAction.AssociatedObject = NULL;
+	}
+#ifdef VERSION_BW1WCI
+	LHLinkedNode<CreatureAttitudeToCreature*>* nextAttitude;
+	for (LHLinkedNode<CreatureAttitudeToCreature*>* attitudeNode = AttitudesToCreatures.GetStart();
+	     attitudeNode != NULL; attitudeNode = nextAttitude)
+	{
+		nextAttitude = attitudeNode->next.Get();
+		CreatureAttitudeToCreature* attitude = attitudeNode->payload;
+		if (attitude->creature->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE)
+		{
+			AttitudesToCreatures.Remove(attitude);
+		}
+	}
+#endif
+	if (agenda.ObjectToThrowInPile != NULL &&
+	    (agenda.ObjectToThrowInPile->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.ObjectToThrowInPile = NULL;
+	}
+	if (agenda.PreviousPlan.ActivityObject != NULL && agenda.PreviousPlan.ActivityObject->Pointer != NULL &&
+	    (agenda.PreviousPlan.ActivityObject->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.PreviousPlan.Clear();
+	}
+	if (agenda.PreviousPlan.ObjectToActOn != NULL && agenda.PreviousPlan.ObjectToActOn->Pointer != NULL &&
+	    (agenda.PreviousPlan.ObjectToActOn->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.PreviousPlan.Clear();
+	}
+	if (agenda.PreviousPlan.ObjectToUse != NULL && agenda.PreviousPlan.ObjectToUse->Pointer != NULL &&
+	    (agenda.PreviousPlan.ObjectToUse->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.PreviousPlan.Clear();
+	}
+	if (creature.Get()->LastTownSeen != NULL &&
+	    (creature.Get()->LastTownSeen->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->LastTownSeen = NULL;
+	}
+	if (creature.Get()->LastCitadelSeen != NULL &&
+	    (creature.Get()->LastCitadelSeen->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->LastCitadelSeen = NULL;
+	}
+	if (creature.Get()->LastTownImpressed != NULL &&
+	    (creature.Get()->LastTownImpressed->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->LastTownImpressed = NULL;
+	}
+	if (creature.Get()->ReactionObject.Get() != NULL && !creature.Get()->ReactionObject.Get()->IsAvailable())
+	{
+		creature.Get()->StopReacting();
+		creature.Get()->FinishActionUnsuccessfully("lost reaction object", true, true);
+	}
+	if (agenda.belief != NULL && agenda.belief->Pointer != NULL &&
+	    (agenda.belief->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.belief = NULL;
+	}
+	if (agenda.SpellSeedTown != NULL && (agenda.SpellSeedTown->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.SpellSeedTown = NULL;
+	}
+	if (CitadelHeartBelief != NULL && (CitadelHeartBelief->Pointer->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		CitadelHeartBelief = NULL;
+	}
+	if (VisionState.ThingToLookAt.Thing != NULL &&
+	    (VisionState.ThingToLookAt.Thing->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		VisionState.ThingToLookAt.Thing = NULL;
+	}
+
+	LHLinkedNode<Creature*>* nextFriend;
+	for (LHLinkedNode<Creature*>* friendNode = creature.Get()->Friends.GetStart(); friendNode != NULL;
+	     friendNode = nextFriend)
+	{
+		Creature* creatureFriend = friendNode->payload;
+		nextFriend = friendNode->next.Get();
+		if (creatureFriend->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE)
+		{
+			creature.Get()->Friends.Remove(creatureFriend);
+		}
+	}
+
+	if (creature.Get()->arena != NULL && (creature.Get()->arena->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->arena = NULL;
+	}
+	if (creature.Get()->LastDroppedObject != NULL &&
+	    (creature.Get()->LastDroppedObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->LastDroppedObject = NULL;
+	}
+	if (creature.Get()->LastCreatureTargetObject != NULL &&
+	    (creature.Get()->LastCreatureTargetObject->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		creature.Get()->LastCreatureTargetObject = NULL;
+	}
+	if (agenda.SubActionAgenda.Partner != NULL &&
+	    (agenda.SubActionAgenda.Partner->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
+	{
+		agenda.SubActionAgenda.Partner = NULL;
+	}
 }
 
 void CreatureBeliefList::Remove(CreatureBelief* belief)
@@ -544,21 +827,21 @@ CreatureBelief* Creature::AddBeliefAboutAssociatedObject(CreatureBelief* belief)
 	{
 	case CREATURE_BELIEF_TYPE_ABODE:
 	case CREATURE_BELIEF_TYPE_VILLAGER:
-		object = belief->Pointer->GetTown();
+		object = belief->GetPointer()->GetTown();
 		if (object != NULL && !(object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 		{
-			associated = mind->AddBeliefAboutObject(this, belief->Pointer->GetTown());
+			associated = mind->AddBeliefAboutObject(this, belief->GetPointer()->GetTown());
 		}
 		break;
 	case CREATURE_BELIEF_TYPE_CITADEL_PART:
-		if (belief->Pointer->GetCitadel() != NULL &&
-		    belief->Pointer->GetCitadel()->IsObjectPartOfCitadel(belief->Pointer))
+		if (belief->GetPointer()->GetCitadel() != NULL &&
+		    belief->GetPointer()->GetCitadel()->IsObjectPartOfCitadel(belief->GetPointer()))
 		{
-			associated = mind->AddBeliefAboutObject(this, belief->Pointer->GetCitadel());
+			associated = mind->AddBeliefAboutObject(this, belief->GetPointer()->GetCitadel());
 		}
 		break;
 	case CREATURE_BELIEF_TYPE_TREE: {
-		Tree* tree = dynamic_cast<Tree*>(belief->Pointer);
+		Tree* tree = dynamic_cast<Tree*>(belief->GetPointer());
 		object = tree->GetForest();
 		if (object == NULL)
 		{
@@ -572,15 +855,17 @@ CreatureBelief* Creature::AddBeliefAboutAssociatedObject(CreatureBelief* belief)
 	}
 	case CREATURE_BELIEF_TYPE_CREATURE:
 		return belief;
-	case CREATURE_BELIEF_TYPE_ANIMAL:
-		object = dynamic_cast<Animal*>(belief->Pointer)->flock.Get();
+	case CREATURE_BELIEF_TYPE_ANIMAL: {
+		Animal* animal = dynamic_cast<Animal*>(belief->GetPointer());
+		object = animal->flock.Get();
 		if (object != NULL && !(object->GameThing::Flags & GAME_THING_FLAG_UNAVAILABLE))
 		{
 			associated = mind->AddBeliefAboutObject(this, object);
 		}
 		break;
+	}
 	case CREATURE_BELIEF_TYPE_TOTEM_STATUE: {
-		TotemStatue* statue = dynamic_cast<TotemStatue*>(belief->Pointer);
+		TotemStatue* statue = dynamic_cast<TotemStatue*>(belief->GetPointer());
 		if (statue != NULL)
 		{
 			object = statue->GetTown();
@@ -592,7 +877,7 @@ CreatureBelief* Creature::AddBeliefAboutAssociatedObject(CreatureBelief* belief)
 		break;
 	}
 	case CREATURE_BELIEF_TYPE_FIELD:
-		object = belief->Pointer->GetTown();
+		object = belief->GetPointer()->GetTown();
 		if (object != NULL)
 		{
 			associated = mind->AddBeliefAboutObject(this, object);
@@ -649,7 +934,7 @@ void CreatureBeliefs::Initialise(int use_small_belief_pools)
 void CreatureBeliefs::Initialise()
 #endif
 {
-	int i;
+	uint32_t i;
 	for (i = 0; i < NUM_ALLOCATED_TOWN_BELIEFS; i++)
 	{
 		AllocatedLists[CREATURE_BELIEF_TYPE_TOWN].AddNewBelief(NEW(1074) CreatureBeliefAboutTown());

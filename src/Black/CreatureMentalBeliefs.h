@@ -8,6 +8,32 @@
 #include "Base.h"               /* For struct Base */
 #include "CreatureBeliefType.h" /* For enum CREATURE_BELIEF_TYPE */
 
+#ifdef VERSION_BW1WCI
+#define NUM_ALLOCATED_TOWN_BELIEFS          (use_small_belief_pools ? 1 : 40)
+#define NUM_ALLOCATED_FOREST_BELIEFS        (use_small_belief_pools ? 1 : 50)
+#define NUM_ALLOCATED_CITADEL_BELIEFS       (use_small_belief_pools ? 1 : 20)
+#define NUM_ALLOCATED_ABODE_BELIEFS         (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_CITADEL_PART_BELIEFS  (use_small_belief_pools ? 2 : 50)
+#define NUM_ALLOCATED_TREE_BELIEFS          (use_small_belief_pools ? 2 : 100)
+#define NUM_ALLOCATED_VILLAGER_BELIEFS      (use_small_belief_pools ? 2 : 100)
+#define NUM_ALLOCATED_ANIMAL_BELIEFS        (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_CREATURE_BELIEFS      (use_small_belief_pools ? 32 : 100)
+#define NUM_ALLOCATED_MAGIC_LIVING_BELIEFS  (use_small_belief_pools ? 1 : 30)
+#define NUM_ALLOCATED_SPELL_BELIEFS         (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_FIELD_BELIEFS         (use_small_belief_pools ? 1 : 40)
+#define NUM_ALLOCATED_ROCK_BELIEFS          (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_POO_BELIEFS           (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_MAGIC_FOOD_BELIEFS    (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_FEATURE_BELIEFS       (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_POT_BELIEFS           (use_small_belief_pools ? 2 : 100)
+#define NUM_ALLOCATED_SPELL_ICON_BELIEFS    (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_SPELL_SEED_BELIEFS    (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_MOBILE_OBJECT_BELIEFS (use_small_belief_pools ? 1 : 100)
+#define NUM_ALLOCATED_CONTEXT_BELIEFS       1
+#define NUM_ALLOCATED_SMALL_OBJECT_BELIEFS  (use_small_belief_pools ? 2 : 100)
+#define NUM_ALLOCATED_FLOCK_BELIEFS         (use_small_belief_pools ? 1 : 40)
+#define NUM_ALLOCATED_TOTEM_STATUE_BELIEFS  (use_small_belief_pools ? 1 : 20)
+#else
 #define NUM_ALLOCATED_TOWN_BELIEFS          40
 #define NUM_ALLOCATED_FOREST_BELIEFS        50
 #define NUM_ALLOCATED_CITADEL_BELIEFS       20
@@ -32,6 +58,7 @@
 #define NUM_ALLOCATED_SMALL_OBJECT_BELIEFS  100
 #define NUM_ALLOCATED_FLOCK_BELIEFS         40
 #define NUM_ALLOCATED_TOTEM_STATUE_BELIEFS  20
+#endif
 
 // Forward Declares
 
