@@ -61,11 +61,11 @@ public:
 	// BW1W120 006a88e0 BW1M119 013e5f30
 	virtual void PreLoadData();
 	// BW1W120 00670ae0 BW1M119 013e7e80
-	virtual LH3DSprite* CreateSprite() { return NULL; }
+	virtual LH3DSprite* CreateSprite();
 	// BW1W120 00670af0 BW1M119 013e7e40
-	virtual LH3DObject* CreateLH3DObject() { return NULL; }
+	virtual LH3DObject* CreateLH3DObject();
 	// BW1W120 00670b00 BW1M119 013e7e00
-	virtual GJBitmap* GetBitmap() { return NULL; }
+	virtual GJBitmap* GetBitmap();
 	// BW1W120 006a88f0 BW1M119 013e7f10
 	virtual ParticleBaseChainCreator* IsParticleBaseChainCreator() { return NULL; }
 
