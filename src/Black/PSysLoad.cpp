@@ -59,7 +59,7 @@ bool32_t PSysManager::Load(GameOSFile& file)
 		LoadIt(file, Alpha);
 		LoadIt(file, Age);
 		LoadIt(file, State);
-		LoadIt(file, field_0x78);
+		LoadIt(file, LastGesturePosition);
 		LoadIt(file, InitialVelocity);
 		LoadIt(file, InitialDirection);
 		LoadIt(file, InitialSpeed);
@@ -67,7 +67,7 @@ bool32_t PSysManager::Load(GameOSFile& file)
 		LoadIt(file, CloseDownAge);
 		LoadSafe(file, OwnerSpell);
 		LoadIt(file, UseGameRand);
-		LoadIt(file, field_0xad);
+		LoadIt(file, FirstUpdate);
 		LoadSafe(file, (Persistent*&)FileData);
 		file.ReadSafe(Targets);
 		return true;

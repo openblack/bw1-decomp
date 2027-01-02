@@ -48,7 +48,7 @@ public:
 	uint8_t                       Alpha;
 	float                         Age;
 	uint32_t                      State;
-	LHPoint                       field_0x78;
+	LHPoint                       LastGesturePosition;
 	LHPoint                       InitialVelocity;
 	LHPoint                       InitialDirection;
 	float                         InitialSpeed;
@@ -56,7 +56,7 @@ public:
 	float                         CloseDownAge;
 	GameThing*                    OwnerSpell;
 	bool                          UseGameRand;
-	bool                          field_0xad;
+	bool                          FirstUpdate;
 	bool                          UseZSorter;
 	uint8_t                       field_0xaf;
 	float                         DrawInterpolation;
