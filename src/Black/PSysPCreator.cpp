@@ -105,14 +105,15 @@ void ParticleCreator::InitAtomColour(AtomCore* core)
 			}
 			if (UsePlayerColorBlend != 1.0f)
 			{
-				uint8_t blend = (uint8_t)(UsePlayerColorBlend * 255.0f);
-				colour = LH3D_BLEND_COLOR(LH3D_COLOR_WHITE, colour, blend);
+				long blend = (long)(UsePlayerColorBlend * 255.0f);
+				colour = LH3DBlendColor(LH3D_COLOR_WHITE, colour, (uint8_t)blend);
 			}
-			core->Colour = GJUtils::ModulateColor(colour, core->Colour.GetColor());
+			core->Colour = GJUtils::ModulateColor(core->Colour.GetColor(), colour);
 		}
 	}
 	core->Specular = (((SpecColorR << 8) | SpecColorG) << 8) | SpecColorB;
-	core->BaseScale = InitialScale;
+	float scale = InitialScale;
+	core->BaseScale = scale;
 }
 
 RenderParticle* ParticlePointCreator::CreateParticle(AtomCore* core)
@@ -297,10 +298,18 @@ RenderParticle* ParticleMeshCreatorAnimTextured::CreateParticle(AtomCore* core)
 		{
 			particle->UseGlobalAlpha = UseGlobalAlpha;
 		}
-		float frameRate = FrameRate;
-		if (RandomiseFrameRate && FrameRateMax != FrameRate)
+		float frameRate;
+		if (RandomiseFrameRate)
 		{
-			frameRate += PSysManager::PSysFloatRand(FrameRateMax - FrameRate);
+			frameRate = FrameRate;
+			if (FrameRateMax != FrameRate)
+			{
+				frameRate += PSysManager::PSysFloatRand(FrameRateMax - FrameRate);
+			}
+		}
+		else
+		{
+			frameRate = FrameRate;
 		}
 		PSysAnimInfo animInfo;
 		long         numFrames;
