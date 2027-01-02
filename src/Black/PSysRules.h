@@ -12,6 +12,7 @@
 
 #include "GTPointer.h"            /* For GTPointer */
 #include "KPSplineInterpolator.h" /* For KPSplineInterpolator */
+#include "LHPTR.h"                /* For class LHPTR */
 #include "PSysBaseModifiers.h"    /* For the rule base classes */
 #include "PSysSoundAction.h"      /* For class PSysSoundAction */
 #include "PosScaleRotation.h"     /* For class PosScaleRotation */
@@ -2415,6 +2416,9 @@ public:
 
 		// BW1W120 0069c7a0 BW1M119 0142fa70
 		AtomData(const AtomCollectionModifier* modifier);
+
+		// BW1W120 00d4ecf0 BW1M119 01b42a2c
+		static GJDoubleLinkList<AtomData> List;
 	};
 
 	// BW1W120 0069c8b0 BW1M119 0142f8a0
@@ -2461,6 +2465,9 @@ public:
 		AtomData(const AtomCollectionModifier* modifier);
 		// BW1W120 0069cd10 BW1M119 inlined
 		void Init();
+
+		// BW1W120 00d4ece0 BW1M119 01b42a18
+		static GJDoubleLinkList<AtomData> List;
 	};
 
 	// BW1W120 0069cda0 BW1M119 0142f170
@@ -2477,18 +2484,16 @@ public:
 	// BW1W120 0069ce90 BW1M119 inlined
 	LH3DGJAnimVolFX* CreateVolFX(LH3DObject* object) const;
 
-	long    MatInd;
-	float   AnimSpeedU;
-	float   AnimSpeedV;
-	float   ZoomProportionMin;
-	float   ZoomProportionMax;
-	float   TextFracU;
-	float   TextFracV;
-	long    Alpha;
-	bool    UsePlayerColor;
-	bool    SetAlphaFromStrength;
-	uint8_t field_0x4e;
-	uint8_t field_0x4f;
+	long  MatInd;
+	float AnimSpeedU;
+	float AnimSpeedV;
+	float ZoomProportionMin;
+	float ZoomProportionMax;
+	float TextFracU;
+	float TextFracV;
+	long  Alpha;
+	bool  UsePlayerColor;
+	bool  SetAlphaFromStrength;
 };
 static_assert(sizeof(UR_VolFXOnObject) == 0x50, "Data type is of wrong size");
 
@@ -3950,14 +3955,14 @@ public:
 	class CollectionData : public BaseCollectionModifierData
 	{
 	public:
-		TownCentre* Centre;
-		bool        FirstUpdate;
+		LHPTR<TownCentre> Centre;
+		bool              FirstUpdate;
 
 		// BW1W120 0069c6f0 BW1M119 01430650
 		virtual ~CollectionData() {}
 
 		// BW1W120 0069c680 BW1M119 inlined
-		CollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier), Centre(NULL)
+		CollectionData(const AtomCollectionModifier* modifier) : BaseCollectionModifierData(modifier)
 		{
 			FirstUpdate = true;
 		}
