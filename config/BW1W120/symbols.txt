@@ -46835,7 +46835,7 @@ lbl_009DD903 = .data:0x009DD903; // type:object size:0x1
 ??_C@_04FKCF@?$CI?$CFs?$CJ?$AA@ = .data:0x00BDF378; // type:object size:0x5 scope:global data:string comdat
 ??_C@_0M@DKKI@?$CFs?3?5?$CFs?$CFc?5?$CFs?$AA@ = .data:0x00BDF380; // type:object size:0xC scope:global data:string comdat
 ??_R0?AVAllocatedBeliefList@@@8 = .data:0x00BDF390; // type:object size:0x22
-lbl_00BDF3B2 = .data:0x00BDF3B2; // type:object size:0x1A
+??_C@_0BF@OGHK@lost?5reaction?5object?$AA@ = .data:0x00BDF3B4; // type:object size:0x15 scope:global data:string comdat
 ??_C@_0CJ@CLPD@C?3?2dev?2MP?2Black?2CreatureMentalBe@ = .data:0x00BDF3CC; // type:object size:0x29 scope:global data:string
 ??_C@_0CK@CKLO@C?3?2dev?2MP?2Black?2CreatureMentalBe@ = .data:0x00BDF3F8; // type:object size:0x2A scope:global data:string comdat
 ??_R0?AVCreatureBeliefAboutMobileObject@@@8 = .data:0x00BDF428; // type:object size:0x2E comdat
@@ -54704,6 +54704,7 @@ _?sources@?1??CopyTreeToTree@DecisionTreeAgenda@@QAEXAAUDecisionTree@@0@Z@4V?$LH
 _?$S119@?1??CopyTreeToTree@DecisionTreeAgenda@@QAEXAAUDecisionTree@@0@Z@4EA = .data:0x00C84384; // type:object size:0x4 scope:local
 _White = .data:0x00C84388; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00C8438C; // type:object size:0x4 scope:local
+_White = .data:0x00C84390; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00C84394; // type:object size:0x4 scope:local
 _White = .data:0x00C84398; // type:object size:0x4 scope:local
 _SecondsPerYear = .data:0x00C8439C; // type:object size:0x4 scope:local
