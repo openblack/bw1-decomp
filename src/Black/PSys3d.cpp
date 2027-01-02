@@ -539,7 +539,7 @@ uint32_t GJPSysInterface::Process(const PSysProcessInfo& info, unsigned long mil
 	unsigned long closeDown = PSYS_MANAGER_STATE_CLOSE_DOWN;
 	if (manager->IsInState(closeDown) && manager->FileData->DeleteOnCloseDown)
 		return 5;
-	return manager->DoOneUpdate(info, milliseconds);
+	return manager->Process(info, milliseconds);
 }
 
 void GJPSysInterface::Draw(bool draw_flag)

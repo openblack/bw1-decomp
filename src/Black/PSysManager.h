@@ -158,7 +158,9 @@ public:
 	void GetCurrentHeading(LHPoint* heading);
 	// BW1W120 inlined BW1M119 inlined
 	float GetInitialSpeed() const { return InitialSpeed; }
-	// BW1W120 00673300 BW1M119 01058e80
+	// BW1W120 00673300 BW1M119 inlined
+	uint32_t Process(const PSysProcessInfo& info, unsigned long milliseconds);
+	// BW1W120 00673340 BW1M119 01058e80
 	uint32_t DoOneUpdate(const PSysProcessInfo& info, unsigned long milliseconds);
 	// BW1W120 006797d0 BW1M119 010299d0
 	void AddDrawing(float interpolation, const LHPoint& pos);
