@@ -58,7 +58,7 @@ bool32_t PSysManager::Save(GameOSFile& file)
 		SaveIt(file, Alpha);
 		SaveIt(file, Age);
 		SaveIt(file, State);
-		SaveIt(file, field_0x78);
+		SaveIt(file, LastGesturePosition);
 		SaveIt(file, InitialVelocity);
 		SaveIt(file, InitialDirection);
 		SaveIt(file, InitialSpeed);
@@ -66,7 +66,7 @@ bool32_t PSysManager::Save(GameOSFile& file)
 		SaveIt(file, CloseDownAge);
 		SaveSafe(file, OwnerSpell);
 		SaveIt(file, UseGameRand);
-		SaveIt(file, field_0xad);
+		SaveIt(file, FirstUpdate);
 		SaveSafe(file, (Persistent*&)FileData);
 		file.WriteSafe(Targets);
 		return true;

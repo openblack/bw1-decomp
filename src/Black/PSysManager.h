@@ -39,6 +39,10 @@ public:
 	static float TimeStep;
 	// BW1W120 00d4e0f0 BW1M119 01b41e70
 	static float OneOverTimeStep;
+	// BW1W120 00d4e0f4 BW1M119 01b41e6c
+	static long NumManagers;
+	// BW1W120 00d4e0f8 BW1M119 01b41e68
+	static long NumUpdates;
 
 	long                          NumAtoms;
 	GPlayer*                      Player;
@@ -48,7 +52,7 @@ public:
 	uint8_t                       Alpha;
 	float                         Age;
 	uint32_t                      State;
-	LHPoint                       field_0x78;
+	LHPoint                       LastGesturePosition;
 	LHPoint                       InitialVelocity;
 	LHPoint                       InitialDirection;
 	float                         InitialSpeed;
@@ -56,7 +60,7 @@ public:
 	float                         CloseDownAge;
 	GameThing*                    OwnerSpell;
 	bool                          UseGameRand;
-	bool                          field_0xad;
+	bool                          FirstUpdate;
 	bool                          UseZSorter;
 	uint8_t                       field_0xaf;
 	float                         DrawInterpolation;
@@ -82,6 +86,12 @@ public:
 	PSysManager();
 	// BW1W120 00672ce0 BW1M119 01008520
 	PSysManager(const PSysFileData& file_data);
+	// BW1W120 00672b50 BW1M119 inlined
+	void Init();
+	// BW1W120 00672d90 BW1M119 inlined
+	void DeInit();
+	// BW1W120 00672da0 BW1M119 inlined
+	void DeleteAllCollections();
 
 	// Static methods
 
@@ -132,6 +142,10 @@ public:
 	AtomCore* CreateAtomInBaseGroup(long group, long next_group);
 	// BW1W120 006731f0 BW1M119 013e4c30
 	AtomCore* CreateAtomInBaseGroup(long group, const GJArray<long>& next_groups);
+	// BW1W120 00673260 BW1M119 inlined
+	bool IsThereAModifierOfType(long flags);
+	// BW1W120 00673290 BW1M119 inlined
+	bool IsFinished();
 	// BW1W120 006734c0 BW1M119 013e4b20
 	bool32_t SpellEvent(const SpellEventInfo& info) const;
 	// BW1W120 00673510 BW1M119 013e4a30
@@ -158,7 +172,9 @@ public:
 	void GetCurrentHeading(LHPoint* heading);
 	// BW1W120 inlined BW1M119 inlined
 	float GetInitialSpeed() const { return InitialSpeed; }
-	// BW1W120 00673300 BW1M119 01058e80
+	// BW1W120 00673300 BW1M119 inlined
+	uint32_t Process(const PSysProcessInfo& info, unsigned long milliseconds);
+	// BW1W120 00673340 BW1M119 01058e80
 	uint32_t DoOneUpdate(const PSysProcessInfo& info, unsigned long milliseconds);
 	// BW1W120 006797d0 BW1M119 010299d0
 	void AddDrawing(float interpolation, const LHPoint& pos);
